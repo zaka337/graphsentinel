@@ -267,7 +267,7 @@ Three kinds of automated tests ran on the final version, all against real Orient
 
 | Test | Passed |
 |---|---|
-| Backend tests (pytest) | 178 of 178 |
+| Backend tests (pytest) | 184 of 184 |
 | Browser tests of the complete application (Playwright) | 41 of 41 |
 | Frontend unit tests (Vitest) | 38 of 38 |
 | SQL scripts from nothing in a new database | 15 of 15 |

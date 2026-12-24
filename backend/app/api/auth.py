@@ -1,7 +1,18 @@
+from ipaddress import ip_address
+
 from fastapi import APIRouter, Request, Response
 
 from app.api.deps import SESSION_COOKIE, AppSettings, Auth, CurrentUser, SessionId
 from app.schemas.users import Credentials, PasswordChange, User
+
+
+def client_address(request: Request, header: str) -> str:
+    """The visitor's address: from the proxy's header if one is configured, otherwise from the connection."""
+    try:
+        return str(ip_address(request.headers.get(header, ""))) if header else request.client.host
+    except (ValueError, AttributeError):
+        return "unknown"
+
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -10,8 +21,7 @@ router = APIRouter(prefix="/auth", tags=["Authentication"])
 async def login(
     credentials: Credentials, request: Request, response: Response, auth: Auth, settings: AppSettings
 ) -> User:
-    address = request.client.host if request.client else "unknown"
-    user, token = await auth.login(credentials, address)
+    user, token = await auth.login(credentials, client_address(request, settings.client_address_header))
     # HttpOnly keeps the token away from page scripts; SameSite=Strict stops cross-site requests.
     response.set_cookie(
         SESSION_COOKIE,

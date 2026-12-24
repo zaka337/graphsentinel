@@ -29,6 +29,12 @@ class Settings(BaseSettings):
     cookie_secure: bool = False
     cors_origins: list[str] = ["http://localhost:3000"]
 
+    # For a public demonstration, see start-public.ps1. The header must be one that the proxy in front always sets
+    # itself. The visitor login is shared by strangers, so it cannot change its password, and the audit log keeps
+    # neither full addresses nor e-mail addresses that belong to no account.
+    client_address_header: str = ""
+    visitor_email: str = ""
+
     login_window_seconds: int = 900
     login_attempts_per_account: int = 5
     login_attempts_per_address: int = 30

@@ -58,12 +58,16 @@ In OrientDB 3.2.58, an account with the built-in role `writer` may run `GRANT AL
 ## Limits
 
 - The connection between backend and database, and the site itself, use plain HTTP. That is acceptable only on one machine.
-- Rate limits are kept in memory for one backend process. Behind the frontend, the limit per address is shared by all users.
+- Rate limits are kept in memory for one backend process. Behind the frontend, the limit per address is shared by all users, unless `CLIENT_ADDRESS_HEADER` names a header that a trusted proxy sets.
 - There is no second factor and no password reset by e-mail. An administrator sets a new password.
 - The content security policy allows inline scripts, because Next.js needs them.
 - An administrator of the database can still change the audit log. Preventing that needs a copy outside the database.
 - Backups contain password hashes and all data, unencrypted. Keep them private.
 - The API description at `/docs` on port 8000 is open to everyone who can reach the backend. It shows the routes, not the data.
+
+## Temporary public link
+
+`backend/start-public.ps1` starts the backend with settings for visitors from the internet; `docs/PUBLIC_DEMO.md` lists the differences, `backend/tests/test_public_mode.py` checks them.
 
 ## Before a real deployment
 

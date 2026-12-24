@@ -6,7 +6,7 @@ Final run on 24 December 2026, on the version described in this folder. Every au
 
 | Test | What it covers | Passed |
 |---|---|---|
-| Backend, `pytest` | Database client, sign-in, roles, users, audit log, customers, accounts, transactions, risk engine, cases, alerts, graph, Lab, security, transactions | 178 of 178 |
+| Backend, `pytest` | Database client, sign-in, roles, users, audit log, customers, accounts, transactions, risk engine, cases, alerts, graph, Lab, security, transactions | 184 of 184 |
 | Browser, `playwright` | The complete application in Chrome with the full dataset | 41 of 41 |
 | Frontend units, `vitest` | Formatting, filters, safe redirects, components, money trail, graph calculations | 38 of 38 |
 | Types and style | TypeScript, Ruff | no findings |

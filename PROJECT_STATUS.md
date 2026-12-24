@@ -17,7 +17,7 @@ Last updated: 24 December 2026
 
 | Test | Passed |
 |---|---|
-| Backend, `pytest`, all in one database | 178 of 178 |
+| Backend, `pytest`, all in one database | 184 of 184 |
 | Browser, `playwright` | 41 of 41 |
 | Frontend units, `vitest` | 38 of 38 |
 | SQL scripts from nothing, new database | 15 of 15 |

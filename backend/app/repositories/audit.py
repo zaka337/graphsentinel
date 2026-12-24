@@ -43,8 +43,15 @@ class AuditRepository:
         until: datetime | None,
         skip: int,
         limit: int,
+        hide_strangers: bool = False,
     ) -> tuple[list[Row], int]:
+        """hide_strangers keeps e-mail addresses without an account, typed at a failed sign-in, out of the result."""
         conditions, params = [], {}
+        accounts: set[str] = set()
+        if hide_strangers:
+            accounts = {row["email"] for row in await self.db.query("SELECT email FROM ApplicationUser")}
+            if actor and "@" in actor and actor.lower() not in accounts:
+                return [], 0
         if event_type:
             conditions.append("eventType = :eventType")
             params["eventType"] = event_type
@@ -63,5 +70,10 @@ class AuditRepository:
             f"{where} ORDER BY occurredAt DESC, eventId SKIP :skip LIMIT :limit",
             {**params, "skip": skip, "limit": limit},
         )
+        if hide_strangers:
+            rows = [
+                {**row, "actor": "unknown account"} if "@" in row["actor"] and row["actor"] not in accounts else row
+                for row in rows
+            ]
         total = await self.db.query(f"SELECT count(*) AS n FROM AuditEvent{where}", params)
         return rows, total[0]["n"]

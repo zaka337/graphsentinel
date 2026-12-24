@@ -6,7 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query, Response
 from pydantic import AwareDatetime
 
-from app.api.deps import AuditReader, PageNumber, PageSize, get_db
+from app.api.deps import AppSettings, AuditReader, PageNumber, PageSize, get_db
 from app.database.client import OrientDB
 from app.repositories.audit import AuditEntry, AuditRepository
 from app.schemas.audit import AuditEvent
@@ -22,8 +22,9 @@ Actor = Annotated[str | None, Query(max_length=254)]
 
 @router.get("")
 async def list_events(
-    _: AuditReader,
+    reader: AuditReader,
     db: Database,
+    settings: AppSettings,
     event_type: EventType = None,
     actor: Actor = None,
     since: AwareDatetime | None = None,
@@ -31,7 +32,10 @@ async def list_events(
     page: PageNumber = 1,
     size: PageSize = 25,
 ) -> Page[AuditEvent]:
-    rows, total = await AuditRepository(db).search(event_type, actor, since, until, (page - 1) * size, size)
+    visitor = reader.email == settings.visitor_email.lower()
+    rows, total = await AuditRepository(db).search(
+        event_type, actor, since, until, (page - 1) * size, size, hide_strangers=visitor
+    )
     return Page(items=[AuditEvent(**row) for row in rows], total=total, page=page, pageSize=size)
 
 
@@ -49,6 +53,7 @@ def _cell(value: str) -> str:
 async def audit_report(
     reader: AuditReader,
     db: Database,
+    settings: AppSettings,
     event_type: EventType = None,
     actor: Actor = None,
     since: AwareDatetime | None = None,
@@ -56,7 +61,8 @@ async def audit_report(
 ) -> Response:
     """The newest 10,000 matching events as a CSV file. Creating a report is itself recorded."""
     audit = AuditRepository(db)
-    rows, total = await audit.search(event_type, actor, since, until, 0, REPORT_LIMIT)
+    visitor = reader.email == settings.visitor_email.lower()
+    rows, total = await audit.search(event_type, actor, since, until, 0, REPORT_LIMIT, hide_strangers=visitor)
     text = io.StringIO()
     writer = csv.writer(text)
     writer.writerow(["Time (UTC)", "Event", "Actor", "Details", "Event id"])
