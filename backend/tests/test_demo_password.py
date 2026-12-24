@@ -1,10 +1,14 @@
+import secrets
+
 import pytest
+from conftest import PASSWORD
 from dotenv import dotenv_values
 
 from app import set_demo_password as command
 from app.schemas.users import Role
 
-NEW = "Invented#Word-2026#"
+NEW = f"{secrets.token_hex(8)}#{secrets.token_hex(4)}#"  # The # must survive in the .env file.
+VISITORS = secrets.token_hex(12)
 
 
 @pytest.mark.parametrize(
@@ -32,14 +36,14 @@ def test_changes_the_login(running_app, anonymous, make_user, monkeypatch, admin
         return anonymous.post("/api/v1/auth/login", json={"email": email, "password": password}).status_code
 
     assert sign_in(user["email"], NEW) == 200
-    assert sign_in(user["email"], "correct-horse-battery") == 401
-    assert sign_in(other["email"], "correct-horse-battery") == 200
+    assert sign_in(user["email"], PASSWORD) == 401
+    assert sign_in(other["email"], PASSWORD) == 200
     [entry] = admin_db.command("SELECT FROM AuditEvent WHERE details.userId = :id", {"id": user["userId"]})
     assert NEW not in str(entry)
 
 
 def test_visitors_get_a_password_of_their_own(monkeypatch, tmp_path):
-    typed = iter([NEW, NEW, NEW, "Another#Word-2026", "Another#Word-2026"])
+    typed = iter([NEW, NEW, NEW, VISITORS, VISITORS])
     used = {}
 
     async def run(passwords):
@@ -56,7 +60,7 @@ def test_visitors_get_a_password_of_their_own(monkeypatch, tmp_path):
     assert used == {
         "admin@example.com": NEW,
         "investigator@example.com": NEW,
-        "auditor@example.com": "Another#Word-2026",
+        "auditor@example.com": VISITORS,
     }
     assert dotenv_values(file)["DEMO_USER_PASSWORD"] == NEW
 

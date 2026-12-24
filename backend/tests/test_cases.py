@@ -5,6 +5,7 @@ import io
 import uuid
 
 import pytest
+from conftest import PASSWORD
 
 from app.schemas.users import Role
 
@@ -262,7 +263,7 @@ def test_investigator_logins_can_be_assigned_cases(sign_in):
     def listed():
         return [row["name"] for row in admin.get(f"{API}/investigators").json() if row["email"] == email]
 
-    body = {"fullName": "New Person", "email": email, "role": "AUDITOR", "password": "correct-horse-battery"}
+    body = {"fullName": "New Person", "email": email, "role": "AUDITOR", "password": PASSWORD}
     url = f"{API}/users/{admin.post(f'{API}/users', json=body).json()['userId']}"
     assert listed() == []
     admin.patch(url, json={"role": "INVESTIGATOR"})

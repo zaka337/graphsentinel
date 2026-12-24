@@ -3,6 +3,7 @@ Playwright starts it (see frontend/playwright.config.ts) and calls it with --dro
 
 import asyncio
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -13,8 +14,8 @@ from database import cases, connect, create_database, drop_database, generate, l
 
 NAME = "graphsentinel_browser_test"
 PORT = 8010
-# Opens nothing but the temporary database.
-PASSWORD = "correct-horse-battery"
+# Invented by playwright.config.ts for each run. Opens nothing but the temporary database.
+PASSWORD = os.environ.get("E2E_LOGIN", "")
 
 
 async def prepare(settings) -> None:

@@ -2,6 +2,7 @@
 scripts as the real one. The server must be running; the real database is never opened."""
 
 import os
+import secrets
 import uuid
 
 import pytest
@@ -15,7 +16,7 @@ from app.schemas.users import Role
 
 # Set TEST_DATABASE to run two parts of the suite at the same time.
 TEST_DATABASE = os.environ.get("TEST_DATABASE", "graphsentinel_test")
-PASSWORD = "correct-horse-battery"
+PASSWORD = secrets.token_hex(12)  # New at every run: no password stands in the code.
 
 
 @pytest.fixture(scope="session")

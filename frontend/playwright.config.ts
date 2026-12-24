@@ -1,4 +1,8 @@
+import { randomBytes } from "node:crypto";
 import { defineConfig } from "@playwright/test";
+
+// A new password at every run. The test workers and the backend below inherit it.
+process.env.E2E_LOGIN ??= randomBytes(12).toString("hex");
 
 const python = process.env.PYTHON ?? (process.platform === "win32" ? ".venv\\Scripts\\python" : ".venv/bin/python");
 

@@ -3,11 +3,11 @@
 import uuid
 
 import pytest
+from conftest import PASSWORD
 
 from app.schemas.users import Role
 
 LOGIN = "/api/v1/auth/login"
-PASSWORD = "correct-horse-battery"
 
 
 @pytest.fixture
@@ -24,14 +24,14 @@ def sign_in(client, email, password, address):
 
 
 def test_one_visitor_cannot_block_another(anonymous, visitor):
-    guesses = [sign_in(anonymous, f"{i}@example.com", "wrong-password", "203.0.113.7").status_code for i in range(31)]
+    guesses = [sign_in(anonymous, f"{i}@example.com", PASSWORD[::-1], "203.0.113.7").status_code for i in range(31)]
     assert guesses == [401] * 30 + [429]
     assert sign_in(anonymous, visitor["email"], PASSWORD, "198.51.100.9").status_code == 200
 
 
 def test_the_log_keeps_no_personal_address(anonymous, visitor, admin_db):
     stranger = f"{uuid.uuid4().hex}@example.com"
-    sign_in(anonymous, stranger, "wrong-password", "203.0.113.8")
+    sign_in(anonymous, stranger, PASSWORD[::-1], "203.0.113.8")
     assert admin_db.command("SELECT FROM AuditEvent WHERE actor = :email", {"email": stranger}) == []
     sign_in(anonymous, visitor["email"], PASSWORD, "2001:db8:1:2::9")
     [entry] = admin_db.command("SELECT FROM AuditEvent WHERE actor = :email", {"email": visitor["email"]})
@@ -40,7 +40,7 @@ def test_the_log_keeps_no_personal_address(anonymous, visitor, admin_db):
 
 def test_a_visitor_cannot_change_the_shared_password(anonymous, visitor):
     sign_in(anonymous, visitor["email"], PASSWORD, "203.0.113.9")
-    change = {"currentPassword": PASSWORD, "newPassword": "something-else-entirely"}
+    change = {"currentPassword": PASSWORD, "newPassword": PASSWORD[::-1]}
     assert anonymous.post("/api/v1/auth/password", json=change).status_code == 403
     assert sign_in(anonymous, visitor["email"], PASSWORD, "203.0.113.9").status_code == 200
 

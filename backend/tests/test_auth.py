@@ -87,7 +87,7 @@ def test_password_change_ends_all_sessions(sign_in, new_client, anonymous):
     client, user = sign_in(Role.INVESTIGATOR)
     second = new_client()
     second.post(LOGIN, json={"email": user["email"], "password": PASSWORD})
-    new = "another-long-password"
+    new = PASSWORD[::-1]
     url = "/api/v1/auth/password"
     assert client.post(url, json={"currentPassword": "wrong", "newPassword": new}).status_code == 422
     assert client.post(url, json={"currentPassword": PASSWORD, "newPassword": new}).status_code == 204
