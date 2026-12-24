@@ -1,0 +1,104 @@
+===== 10_select_queries.sql
+
+## Filter, sort and page
+[1] SELECT customerId, fullName, riskLevel, riskScore FROM Customer WHERE accountStatus = 'ACTIVE' ORDER BY riskScore DESC, customerId SKIP 5 LIMIT 5
+  -> OK, 5 row(s), 62.5 ms
+     {"customerId": "C-00684", "fullName": "Amir Lee", "riskLevel": "CRITICAL", "riskScore": 100}
+     {"customerId": "C-00821", "fullName": "Clara Wagner", "riskLevel": "CRITICAL", "riskScore": 100}
+     {"customerId": "C-00960", "fullName": "Hugo Olsen", "riskLevel": "CRITICAL", "riskScore": 100}
+     {"customerId": "C-00969", "fullName": "Jonas Kumar", "riskLevel": "CRITICAL", "riskScore": 100}
+     {"customerId": "C-01045", "fullName": "Leo Klein", "riskLevel": "CRITICAL", "riskScore": 100}
+
+## Case-insensitive lookup through an index
+[2] SELECT customerId, fullName FROM Customer WHERE email = 'ANA.DEMO@EXAMPLE.COM'
+  -> OK, 1 row(s), 3.0 ms
+     {"customerId": "DEMO-C1", "fullName": "Ana Demo"}
+
+## Range and list conditions
+[3] SELECT transactionId, amount, timestamp, transactionType FROM Transaction WHERE amount BETWEEN 9000 AND 10000 AND transactionType IN ['TRANSFER', 'PAYMENT'] ORDER BY amount DESC LIMIT 10
+  -> OK, 8 row(s), 7.3 ms
+     {"transactionId": "T-008453", "amount": 9785.0, "timestamp": "2026-10-25 10:57:30", "transactionType": "TRANSFER"}
+     {"transactionId": "T-008461", "amount": 9589.3, "timestamp": "2026-10-25 12:59:30", "transactionType": "TRANSFER"}
+     {"transactionId": "DEMO-T1", "amount": 9500, "timestamp": "2024-03-10 14:05:00", "transactionType": "TRANSFER"}
+     {"transactionId": "T-008941", "amount": 9478.0, "timestamp": "2026-11-01 21:08:16", "transactionType": "TRANSFER"}
+     {"transactionId": "DEMO-T2", "amount": 9400, "timestamp": "2024-03-10 14:21:00", "transactionType": "TRANSFER"}
+     {"transactionId": "DEMO-T3", "amount": 9300, "timestamp": "2024-03-10 14:38:00", "transactionType": "TRANSFER"}
+     {"transactionId": "T-009421", "amount": 9175.0, "timestamp": "2026-11-10 10:26:55", "transactionType": "TRANSFER"}
+     {"transactionId": "T-008477", "amount": 9109.83, "timestamp": "2026-10-25 17:01:30", "transactionType": "TRANSFER"}
+
+## Dates
+[4] SELECT transactionId, timestamp, timestamp.format('EEEE') AS weekday FROM Transaction WHERE timestamp >= '2026-11-30 00:00:00' ORDER BY timestamp LIMIT 5
+  -> OK, 5 row(s), 3.5 ms
+     {"transactionId": "T-010562", "timestamp": "2026-11-30 07:14:17", "weekday": "Monday"}
+     {"transactionId": "T-010563", "timestamp": "2026-11-30 07:14:20", "weekday": "Monday"}
+     {"transactionId": "T-010564", "timestamp": "2026-11-30 07:23:27", "weekday": "Monday"}
+     {"transactionId": "T-010565", "timestamp": "2026-11-30 07:37:02", "weekday": "Monday"}
+     {"transactionId": "T-010566", "timestamp": "2026-11-30 07:41:34", "weekday": "Monday"}
+
+## Follow relationships without a JOIN
+[5] SELECT fullName, out('OWNS').accountId AS accounts, out('USES_DEVICE').deviceType AS devices, out('ACCESSED_FROM').ipAddress AS addresses FROM Customer WHERE customerId = 'DEMO-C1'
+  -> OK, 1 row(s), 3.1 ms
+     {"fullName": "Ana Demo", "accounts": ["DEMO-A1"], "devices": ["MOBILE"], "addresses": ["203.0.113.10"]}
+
+## Group with several measures
+[6] SELECT transactionType, count(*) AS transactions, sum(amount) AS volume, avg(amount) AS average, max(amount) AS largest FROM Transaction WHERE transactionStatus = 'COMPLETED' GROUP BY transactionType ORDER BY volume DESC
+  -> OK, 4 row(s), 117.1 ms
+     {"transactionType": "TRANSFER", "transactions": 3422, "volume": 2179442.6, "average": 636.89, "largest": 59012.0}
+     {"transactionType": "PAYMENT", "transactions": 5040, "volume": 1063798.22, "average": 211.07, "largest": 23958.0}
+     {"transactionType": "DEPOSIT", "transactions": 1097, "volume": 512579.19, "average": 467.26, "largest": 7500.0}
+     {"transactionType": "WITHDRAWAL", "transactions": 661, "volume": 112590.0, "average": 170.3, "largest": 2520.0}
+
+## Filter after grouping
+[7] SELECT FROM (SELECT country, count(*) AS addresses FROM IPAddress WHERE isProxy = true GROUP BY country) WHERE addresses >= 5 ORDER BY addresses DESC
+  -> OK, 6 row(s), 7.9 ms
+     {"country": "US", "addresses": 10}
+     {"country": "NL", "addresses": 7}
+     {"country": "IT", "addresses": 7}
+     {"country": "GB", "addresses": 7}
+     {"country": "ES", "addresses": 6}
+     {"country": "DE", "addresses": 5}
+
+## Subquery with LET
+[8] SELECT transactionId, amount, $average[0].value AS average FROM Transaction LET $average = (SELECT avg(amount) AS value FROM Transaction WHERE transactionStatus = 'COMPLETED') WHERE amount > 40000 ORDER BY amount DESC LIMIT 5
+  -> OK, 5 row(s), 50.2 ms
+     {"transactionId": "T-004721", "amount": 59012.0, "average": 378.51}
+     {"transactionId": "T-010383", "amount": 58154.0, "average": 378.51}
+     {"transactionId": "T-003304", "amount": 51704.0, "average": 378.51}
+     {"transactionId": "T-009225", "amount": 47419.0, "average": 378.51}
+     {"transactionId": "T-006397", "amount": 45769.0, "average": 378.51}
+
+## Search inside flexible documents
+[9] SELECT transactionId, amount, metadata.reference AS reference FROM Transaction WHERE metadata.reference = 'investment' ORDER BY amount DESC LIMIT 5
+  -> OK, 5 row(s), 11.0 ms
+     {"transactionId": "T-004721", "amount": 59012.0, "reference": "investment"}
+     {"transactionId": "T-010383", "amount": 58154.0, "reference": "investment"}
+     {"transactionId": "T-003304", "amount": 51704.0, "reference": "investment"}
+     {"transactionId": "T-009225", "amount": 47419.0, "reference": "investment"}
+     {"transactionId": "T-006397", "amount": 45769.0, "reference": "investment"}
+
+## Turn a list into rows (UNWIND)
+[10] SELECT account, reason.name AS reason, reason.points AS points FROM (SELECT subject.accountId AS account, indicators AS reason FROM RiskAssessment WHERE subject.accountId = 'DEMO-A1' UNWIND reason)
+  -> OK, 4 row(s), 11.8 ms
+     {"account": "DEMO-A1", "reason": "Circular transfers", "points": 40}
+     {"account": "DEMO-A1", "reason": "Shared device", "points": 25}
+     {"account": "DEMO-A1", "reason": "Shared proxy address", "points": 20}
+     {"account": "DEMO-A1", "reason": "Linked to a flagged account", "points": 10}
+
+## Read all edges at once through their common base class
+[11] SELECT @class AS relationship, count(*) AS edges FROM Relationship GROUP BY @class ORDER BY edges DESC
+  -> OK, 13 row(s), 87.4 ms
+     {"relationship": "RECEIVED_BY", "edges": 9920}
+     {"relationship": "INITIATED", "edges": 9482}
+     {"relationship": "PAYS", "edges": 3751}
+     {"relationship": "TRANSFERS_TO", "edges": 2495}
+     {"relationship": "OWNS", "edges": 1804}
+     {"relationship": "USES_DEVICE", "edges": 1535}
+     {"relationship": "ACCESSED_FROM", "edges": 1515}
+     {"relationship": "LOCATED_AT", "edges": 1423}
+     {"relationship": "GENERATED_ALERT", "edges": 905}
+     {"relationship": "INVESTIGATED_IN", "edges": 82}
+     {"relationship": "CONTAINS_EVIDENCE", "edges": 82}
+     {"relationship": "ASSOCIATED_WITH", "edges": 71}
+     ... 1 more
+
+===== 10_select_queries.sql: PASSED

@@ -1,0 +1,95 @@
+===== 09_delete_operations.sql
+
+## Temporary records: one customer with two accounts
+[1] DELETE VERTEX Account WHERE accountId IN ['DEMO-X1', 'DEMO-X2']
+  -> OK, 1 row(s), 55.8 ms
+     {"count": 0}
+
+[2] DELETE VERTEX Customer WHERE customerId = 'DEMO-X'
+  -> OK, 1 row(s), 15.7 ms
+     {"count": 0}
+
+[3] BEGIN;
+LET c = CREATE VERTEX Customer SET customerId = 'DEMO-X', fullName = 'Temp Demo', email = 'temp.demo@example.com', nationalIdReference = 'SYN-TEMP', registrationDate = '2024-01-01', riskLevel = 'LOW', accountStatus = 'ACTIVE';
+LET a = CREATE VERTEX Account SET accountId = 'DEMO-X1', accountNumber = 'SYN-TEMP-1', accountType = 'CHECKING', currency = 'USD', currentBalance = 0, accountStatus = 'ACTIVE', openedAt = '2024-01-01 00:00:00';
+LET b = CREATE VERTEX Account SET accountId = 'DEMO-X2', accountNumber = 'SYN-TEMP-2', accountType = 'SAVINGS', currency = 'USD', currentBalance = 0, accountStatus = 'ACTIVE', openedAt = '2024-01-01 00:00:00';
+CREATE EDGE OWNS FROM $c TO $a;
+CREATE EDGE OWNS FROM $c TO $b;
+COMMIT;
+RETURN $c;
+  -> OK, 1 row(s), 25.4 ms
+     {"@rid": "#26:151", "@class": "Customer", "customerId": "DEMO-X", "fullName": "Temp Demo", "email": "temp.demo@example.com", "nationalIdReference": "SYN-TEMP", "registrationDate": "2024-01-01 00:00:00", "riskLevel": "LOW", "accountStatus": "ACTIVE"}
+
+## DELETE EDGE removes a relationship and keeps both vertices
+[4] DELETE EDGE OWNS FROM (SELECT FROM Customer WHERE customerId = 'DEMO-X') TO (SELECT FROM Account WHERE accountId = 'DEMO-X2')
+  -> OK, 1 row(s), 30.2 ms
+     {"count": 1}
+
+[5] SELECT customerId, out('OWNS').accountId AS accounts FROM Customer WHERE customerId = 'DEMO-X' AND out('OWNS').size() = 1
+  -> OK, 1 row(s), 8.3 ms
+     {"customerId": "DEMO-X", "accounts": ["DEMO-X1"]}
+
+[6] SELECT accountId, in('OWNS').size() AS owners FROM Account WHERE accountId = 'DEMO-X2' AND in('OWNS').size() = 0
+  -> OK, 1 row(s), 24.5 ms
+     {"accountId": "DEMO-X2", "owners": 0}
+
+## DELETE VERTEX also removes every edge attached to it
+[7] DELETE VERTEX Customer WHERE customerId = 'DEMO-X'
+  -> OK, 1 row(s), 16.4 ms
+     {"count": 1}
+
+[8] SELECT accountId, inE('OWNS').size() AS owners FROM Account WHERE accountId = 'DEMO-X1' AND inE('OWNS').size() = 0
+  -> OK, 1 row(s), 3.9 ms
+     {"accountId": "DEMO-X1", "owners": 0}
+
+[9] DELETE VERTEX Account WHERE accountId IN ['DEMO-X1', 'DEMO-X2']
+  -> OK, 1 row(s), 3.5 ms
+     {"count": 2}
+
+## Rejected: plain DELETE on a vertex class
+[10] DELETE FROM Customer WHERE customerId = 'DEMO-C1'
+  -> OK, rejected as expected: HTTP 500: com.orientechnologies.orient.core.exception.OCommandExecutionException: Cannot safely delete a vertex, please use DELETE VERTEX or UNSAFE	DB name="graphsentinel"
+
+## DELETE with a condition and a limit on a document class
+[11] INSERT INTO AuditEvent (eventId, eventType, actor, occurredAt) VALUES ('DEMO-DEL1', 'TEMP', 'demo', '2024-01-01 00:00:00'), ('DEMO-DEL2', 'TEMP', 'demo', '2024-01-02 00:00:00'), ('DEMO-DEL3', 'TEMP', 'demo', '2024-01-03 00:00:00')
+  -> OK, 3 row(s), 15.9 ms
+     {"@rid": "#221:2", "@class": "AuditEvent", "eventId": "DEMO-DEL1", "eventType": "TEMP", "actor": "demo", "occurredAt": "2024-01-01 00:00:00"}
+     {"@rid": "#222:2", "@class": "AuditEvent", "eventId": "DEMO-DEL2", "eventType": "TEMP", "actor": "demo", "occurredAt": "2024-01-02 00:00:00"}
+     {"@rid": "#223:2", "@class": "AuditEvent", "eventId": "DEMO-DEL3", "eventType": "TEMP", "actor": "demo", "occurredAt": "2024-01-03 00:00:00"}
+
+[12] DELETE FROM AuditEvent WHERE eventId LIKE 'DEMO-DEL%' LIMIT 1
+  -> OK, 1 row(s), 3.1 ms
+     {"count": 1}
+
+[13] SELECT eventId FROM AuditEvent WHERE eventId LIKE 'DEMO-DEL%'
+  -> OK, 2 row(s), 3.1 ms
+     {"eventId": "DEMO-DEL2"}
+     {"eventId": "DEMO-DEL3"}
+
+[14] DELETE FROM AuditEvent WHERE eventId LIKE 'DEMO-DEL%'
+  -> OK, 1 row(s), 23.4 ms
+     {"count": 2}
+
+## TRUNCATE CLASS empties a whole class at once
+[15] CREATE CLASS TruncateDemo IF NOT EXISTS
+  -> OK, 1 row(s), 424.4 ms
+     {"operation": "create class", "className": "TruncateDemo"}
+
+[16] INSERT INTO TruncateDemo (n) VALUES (1), (2), (3)
+  -> OK, 3 row(s), 4.6 ms
+     {"@rid": "#250:0", "@class": "TruncateDemo", "n": 1}
+     {"@rid": "#251:0", "@class": "TruncateDemo", "n": 2}
+     {"@rid": "#252:0", "@class": "TruncateDemo", "n": 3}
+
+[17] TRUNCATE CLASS TruncateDemo
+  -> OK, 1 row(s), 6.6 ms
+     {"operation": "truncate class", "className": "TruncateDemo", "count": 3}
+
+[18] SELECT FROM TruncateDemo
+  -> OK, 0 row(s), 3.7 ms
+
+[19] DROP CLASS TruncateDemo
+  -> OK, 1 row(s), 411.0 ms
+     {"operation": "drop class", "className": "TruncateDemo"}
+
+===== 09_delete_operations.sql: PASSED

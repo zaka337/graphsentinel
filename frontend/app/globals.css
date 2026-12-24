@@ -1,0 +1,159 @@
+@import "tailwindcss";
+@import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
+@import "@fontsource-variable/atkinson-hyperlegible-mono/wght.css";
+
+/* A ledger: green paper bands, dark ink, and red ink only for risk. Green means "you can act on this".
+   Low risk is grey, because it needs no attention. */
+:root {
+  color-scheme: light;
+  --ground: #f1f5f1;
+  --panel: #fbfcfa;
+  --raised: #edf3ee;
+  --line: #d3ddd5;
+  --line-strong: #8fa295;
+  --ink: #12211a;
+  --muted: #3f5248;
+  --faint: #55685d;
+  --accent: #0a5c43;
+  --accent-fill: #0b5f45;
+  --accent-wash: #d5e7dc;
+  --critical: #b3202c;
+  --high: #a0430c;
+  --medium: #725300;
+  --low: #55685d;
+  --chart-1: #12805e;
+  --chart-2: #c8541b;
+  --rail: #10291f;
+  --rail-ink: #f0f5f1;
+  --rail-muted: #a9c0b2;
+  --rail-raised: #1d3d30;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #0b1210;
+  --panel: #111a17;
+  --raised: #17221e;
+  --line: #26352f;
+  --line-strong: #4d685c;
+  --ink: #e6ede9;
+  --muted: #adbcb4;
+  --faint: #8fa197;
+  --accent: #72c7a5;
+  --accent-fill: #17694e;
+  --accent-wash: #1a382d;
+  --critical: #f67d86;
+  --high: #f0935f;
+  --medium: #dfb44b;
+  --low: #8fa197;
+  --chart-1: #2f9c78;
+  --chart-2: #d9662b;
+  --rail: #0a1310;
+  --rail-ink: #e6ede9;
+  --rail-muted: #9fb2a8;
+  --rail-raised: #1a2b24;
+}
+
+@theme inline {
+  --color-ground: var(--ground);
+  --color-panel: var(--panel);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-accent-fill: var(--accent-fill);
+  --color-accent-wash: var(--accent-wash);
+  --color-critical: var(--critical);
+  --color-high: var(--high);
+  --color-medium: var(--medium);
+  --color-low: var(--low);
+  --color-rail: var(--rail);
+  --color-rail-ink: var(--rail-ink);
+  --color-rail-muted: var(--rail-muted);
+  --color-rail-raised: var(--rail-raised);
+  --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono Variable", ui-monospace, monospace;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+}
+
+@layer base {
+  body {
+    background: var(--panel);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  * {
+    border-color: var(--line);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  button,
+  select,
+  summary {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  ::selection {
+    background: var(--accent-fill);
+    color: #fff;
+  }
+}
+
+@layer components {
+  .label {
+    @apply text-xs font-medium text-faint;
+  }
+  .mono {
+    @apply font-mono text-[0.93em] tabular-nums;
+  }
+  .panel {
+    @apply rounded-md border border-line bg-panel;
+  }
+  /* A section on the page itself. It reaches into the margin, so its text lines up with the page title. */
+  .sheet {
+    @apply -mx-4;
+  }
+  /* A finding or result that must be read. */
+  .note {
+    @apply bg-accent-wash px-4 py-3 text-pretty;
+  }
+  .field {
+    @apply h-9 w-full rounded-md border border-line-strong bg-panel px-2.5 text-sm text-ink placeholder:text-faint
+      aria-invalid:border-critical;
+  }
+  textarea.field {
+    @apply h-auto py-2;
+  }
+  .link {
+    /* Underlined, so that a link in a sentence is not marked by its colour alone. */
+    @apply text-accent underline decoration-line-strong underline-offset-2 hover:decoration-current;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  aside,
+  header.topbar,
+  button {
+    display: none !important;
+  }
+}

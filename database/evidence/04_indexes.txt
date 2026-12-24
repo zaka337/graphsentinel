@@ -1,0 +1,197 @@
+===== 04_indexes.sql
+
+## Unique business keys
+[1] CREATE INDEX Customer.customerId IF NOT EXISTS UNIQUE
+  -> OK, 0 row(s), 11.7 ms
+
+[2] CREATE INDEX Customer.email IF NOT EXISTS UNIQUE
+  -> OK, 0 row(s), 15.2 ms
+
+[3] CREATE INDEX Account.accountId IF NOT EXISTS UNIQUE
+  -> OK, 0 row(s), 2.3 ms
+
+[4] CREATE INDEX Account.accountNumber IF NOT EXISTS UNIQUE
+  -> OK, 0 row(s), 13.3 ms
+
+[5] CREATE INDEX Transaction.transactionId IF NOT EXISTS UNIQUE
+  -> OK, 0 row(s), 1.9 ms
+
+[6] CREATE INDEX Merchant.merchantId IF NOT EXISTS UNIQUE
+  -> OK, 0 row(s), 13.3 ms
+
+[7] CREATE INDEX Device.deviceId IF NOT EXISTS UNIQUE
+  -> OK, 0 row(s), 15.0 ms
+
+[8] CREATE INDEX Device.deviceFingerprint IF NOT EXISTS UNIQUE
+  -> OK, 0 row(s), 15.5 ms
+
+[9] CREATE INDEX IPAddress.ipId IF NOT EXISTS UNIQUE
+  -> OK, 0 row(s), 15.1 ms
+
+[10] CREATE INDEX IPAddress.ipAddress IF NOT EXISTS UNIQUE
+  -> OK, 0 row(s), 15.1 ms
+
+[11] CREATE INDEX Alert.alertId IF NOT EXISTS UNIQUE
+  -> OK, 0 row(s), 16.1 ms
+
+[12] CREATE INDEX Investigation.caseId IF NOT EXISTS UNIQUE
+  -> OK, 0 row(s), 14.7 ms
+
+[13] CREATE INDEX Investigator.investigatorId IF NOT EXISTS UNIQUE
+  -> OK, 0 row(s), 15.5 ms
+
+[14] CREATE INDEX Investigator.email IF NOT EXISTS UNIQUE
+  -> OK, 0 row(s), 16.6 ms
+
+[15] CREATE INDEX Evidence.evidenceId IF NOT EXISTS UNIQUE
+  -> OK, 0 row(s), 16.0 ms
+
+[16] CREATE INDEX ApplicationUser.userId IF NOT EXISTS UNIQUE
+  -> OK, 0 row(s), 14.7 ms
+
+[17] CREATE INDEX ApplicationUser.email IF NOT EXISTS UNIQUE
+  -> OK, 0 row(s), 15.4 ms
+
+[18] CREATE INDEX UserSession.sessionId IF NOT EXISTS UNIQUE
+  -> OK, 0 row(s), 15.1 ms
+
+[19] CREATE INDEX AuditEvent.eventId IF NOT EXISTS UNIQUE
+  -> OK, 0 row(s), 15.8 ms
+
+[20] CREATE INDEX RiskAssessment.assessmentId IF NOT EXISTS UNIQUE
+  -> OK, 0 row(s), 2.2 ms
+
+[21] CREATE INDEX RiskRule.ruleId IF NOT EXISTS UNIQUE
+  -> OK, 0 row(s), 13.6 ms
+
+[22] CREATE INDEX BenchmarkRun.runId IF NOT EXISTS UNIQUE
+  -> OK, 1 row(s), 46.4 ms
+     {"operation": "create index", "name": "BenchmarkRun.runId"}
+
+## Unique relationships
+[23] CREATE INDEX OWNS_unique_pair IF NOT EXISTS ON OWNS (out, in) UNIQUE
+  -> OK, 0 row(s), 2.3 ms
+
+[24] CREATE INDEX INITIATED_unique_pair IF NOT EXISTS ON INITIATED (out, in) UNIQUE
+  -> OK, 0 row(s), 13.0 ms
+
+[25] CREATE INDEX RECEIVED_BY_unique_pair IF NOT EXISTS ON RECEIVED_BY (out, in) UNIQUE
+  -> OK, 0 row(s), 2.9 ms
+
+[26] CREATE INDEX TRANSFERS_TO_unique_pair IF NOT EXISTS ON TRANSFERS_TO (out, in) UNIQUE
+  -> OK, 0 row(s), 2.3 ms
+
+[27] CREATE INDEX PAYS_unique_pair IF NOT EXISTS ON PAYS (out, in) UNIQUE
+  -> OK, 0 row(s), 26.4 ms
+
+[28] CREATE INDEX USES_DEVICE_unique_pair IF NOT EXISTS ON USES_DEVICE (out, in) UNIQUE
+  -> OK, 0 row(s), 2.9 ms
+
+[29] CREATE INDEX ACCESSED_FROM_unique_pair IF NOT EXISTS ON ACCESSED_FROM (out, in) UNIQUE
+  -> OK, 0 row(s), 12.8 ms
+
+[30] CREATE INDEX LOCATED_AT_unique_pair IF NOT EXISTS ON LOCATED_AT (out, in) UNIQUE
+  -> OK, 0 row(s), 15.9 ms
+
+[31] CREATE INDEX ASSOCIATED_WITH_unique_pair IF NOT EXISTS ON ASSOCIATED_WITH (out, in) UNIQUE
+  -> OK, 0 row(s), 16.5 ms
+
+[32] CREATE INDEX GENERATED_ALERT_unique_pair IF NOT EXISTS ON GENERATED_ALERT (out, in) UNIQUE
+  -> OK, 0 row(s), 3.2 ms
+
+[33] CREATE INDEX INVESTIGATED_IN_unique_pair IF NOT EXISTS ON INVESTIGATED_IN (out, in) UNIQUE
+  -> OK, 0 row(s), 11.8 ms
+
+[34] CREATE INDEX ASSIGNED_TO_unique_pair IF NOT EXISTS ON ASSIGNED_TO (out, in) UNIQUE
+  -> OK, 0 row(s), 14.7 ms
+
+[35] CREATE INDEX CONTAINS_EVIDENCE_unique_pair IF NOT EXISTS ON CONTAINS_EVIDENCE (out, in) UNIQUE
+  -> OK, 0 row(s), 14.9 ms
+
+## Indexes for filtering and sorting
+[36] CREATE INDEX Customer.fullName IF NOT EXISTS NOTUNIQUE
+  -> OK, 0 row(s), 2.2 ms
+
+[37] CREATE INDEX Customer.riskLevel IF NOT EXISTS NOTUNIQUE
+  -> OK, 0 row(s), 2.2 ms
+
+[38] CREATE INDEX Customer.riskScore IF NOT EXISTS NOTUNIQUE
+  -> OK, 0 row(s), 25.9 ms
+
+[39] CREATE INDEX Account.riskScore IF NOT EXISTS NOTUNIQUE
+  -> OK, 0 row(s), 15.9 ms
+
+[40] CREATE INDEX Account.accountStatus IF NOT EXISTS NOTUNIQUE
+  -> OK, 0 row(s), 16.1 ms
+
+[41] CREATE INDEX Transaction.timestamp IF NOT EXISTS NOTUNIQUE
+  -> OK, 0 row(s), 15.7 ms
+
+[42] CREATE INDEX Transaction.amount IF NOT EXISTS NOTUNIQUE
+  -> OK, 0 row(s), 15.5 ms
+
+[43] CREATE INDEX Transaction.riskScore IF NOT EXISTS NOTUNIQUE
+  -> OK, 0 row(s), 15.8 ms
+
+[44] CREATE INDEX Alert.severity IF NOT EXISTS NOTUNIQUE
+  -> OK, 0 row(s), 15.2 ms
+
+[45] CREATE INDEX Alert.status IF NOT EXISTS NOTUNIQUE
+  -> OK, 0 row(s), 16.6 ms
+
+[46] CREATE INDEX Investigation.status IF NOT EXISTS NOTUNIQUE
+  -> OK, 0 row(s), 2.1 ms
+
+[47] CREATE INDEX UserSession.user IF NOT EXISTS NOTUNIQUE
+  -> OK, 0 row(s), 12.1 ms
+
+[48] CREATE INDEX AuditEvent.occurredAt IF NOT EXISTS NOTUNIQUE
+  -> OK, 0 row(s), 15.1 ms
+
+[49] CREATE INDEX RiskAssessment.subject IF NOT EXISTS NOTUNIQUE
+  -> OK, 0 row(s), 15.7 ms
+
+## Composite index: one status, newest first
+[50] CREATE INDEX Transaction_status_time IF NOT EXISTS ON Transaction (transactionStatus, timestamp) NOTUNIQUE
+  -> OK, 0 row(s), 15.7 ms
+
+## DROP INDEX and REBUILD INDEX on a temporary index
+[51] CREATE INDEX Merchant_category_demo IF NOT EXISTS ON Merchant (category) NOTUNIQUE
+  -> OK, 1 row(s), 57.7 ms
+     {"operation": "create index", "name": "Merchant_category_demo"}
+
+[52] REBUILD INDEX Merchant_category_demo
+  -> OK, 1 row(s), 82.8 ms
+     {"operation": "rebuild index", "totalIndexed": 124}
+
+[53] DROP INDEX Merchant_category_demo
+  -> OK, 1 row(s), 45.4 ms
+     {"operation": "drop index", "indexName": "Merchant_category_demo"}
+
+## Proof that a lookup uses the index
+[54] EXPLAIN SELECT FROM Customer WHERE customerId = 'DEMO-C1'
+  -> OK, 1 row(s), 16.0 ms
+     + FETCH FROM INDEX Customer.customerId
+       customerId = 'DEMO-C1'
+     + EXTRACT VALUE FROM INDEX ENTRY
+       filtering clusters [26,27,28,29,30,31,32,33]
+     + FILTER ITEMS BY CLASS 
+       Customer
+
+## Contrast: a filter without an index
+[55] EXPLAIN SELECT FROM Customer WHERE phone = '+1-555-0101'
+  -> OK, 1 row(s), 14.7 ms
+     + FETCH FROM CLASS Customer
+        + FETCH FROM CLUSTER 26 ASC
+        + FETCH FROM CLUSTER 27 ASC
+        + FETCH FROM CLUSTER 28 ASC
+        + FETCH FROM CLUSTER 29 ASC
+        + FETCH FROM CLUSTER 30 ASC
+        + FETCH FROM CLUSTER 31 ASC
+        + FETCH FROM CLUSTER 32 ASC
+        + FETCH FROM CLUSTER 33 ASC
+        + FETCH NEW RECORDS FROM CURRENT TRANSACTION SCOPE (if any)
+     + FILTER ITEMS WHERE 
+       phone = '+1-555-0101'
+
+===== 04_indexes.sql: PASSED

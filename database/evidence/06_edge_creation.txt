@@ -1,0 +1,162 @@
+===== 06_edge_creation.sql
+
+## Ownership
+[1] CREATE EDGE OWNS FROM (SELECT FROM Customer WHERE customerId = 'DEMO-C1') TO (SELECT FROM Account WHERE accountId = 'DEMO-A1') SET relationshipCreatedAt = sysdate(), source = 'core-banking', relationshipType = 'PRIMARY_HOLDER', confidence = 1.0
+  -> OK, 1 row(s), 11.0 ms
+     {"@rid": "#106:0", "@class": "OWNS", "out": "#26:0", "in": "#34:0", "relationshipCreatedAt": "2026-12-24 06:51:58", "source": "core-banking", "relationshipType": "PRIMARY_HOLDER", "confidence": 1.0}
+
+[2] CREATE EDGE OWNS FROM (SELECT FROM Customer WHERE customerId = 'DEMO-C2') TO (SELECT FROM Account WHERE accountId = 'DEMO-A2') SET relationshipCreatedAt = sysdate(), source = 'core-banking', relationshipType = 'PRIMARY_HOLDER', confidence = 1.0
+  -> OK, 1 row(s), 19.1 ms
+     {"@rid": "#107:0", "@class": "OWNS", "out": "#27:0", "in": "#35:0", "relationshipCreatedAt": "2026-12-24 06:51:58", "source": "core-banking", "relationshipType": "PRIMARY_HOLDER", "confidence": 1.0}
+
+[3] CREATE EDGE OWNS FROM (SELECT FROM Customer WHERE customerId = 'DEMO-C3') TO (SELECT FROM Account WHERE accountId = 'DEMO-A3') SET relationshipCreatedAt = sysdate(), source = 'core-banking', relationshipType = 'PRIMARY_HOLDER', confidence = 1.0
+  -> OK, 1 row(s), 10.0 ms
+     {"@rid": "#108:0", "@class": "OWNS", "out": "#28:0", "in": "#36:0", "relationshipCreatedAt": "2026-12-24 06:51:58", "source": "core-banking", "relationshipType": "PRIMARY_HOLDER", "confidence": 1.0}
+
+[4] CREATE EDGE OWNS FROM (SELECT FROM Customer WHERE customerId = 'DEMO-C4') TO (SELECT FROM Account WHERE accountId = 'DEMO-A4') SET relationshipCreatedAt = sysdate(), source = 'core-banking', relationshipType = 'PRIMARY_HOLDER', confidence = 1.0
+  -> OK, 1 row(s), 11.3 ms
+     {"@rid": "#109:0", "@class": "OWNS", "out": "#29:0", "in": "#37:0", "relationshipCreatedAt": "2026-12-24 06:51:58", "source": "core-banking", "relationshipType": "PRIMARY_HOLDER", "confidence": 1.0}
+
+## Individual movements
+[5] CREATE EDGE INITIATED FROM (SELECT FROM Account WHERE accountId = 'DEMO-A1') TO (SELECT FROM Transaction WHERE transactionId = 'DEMO-T1') SET relationshipCreatedAt = sysdate(), source = 'core-banking'
+  -> OK, 1 row(s), 7.5 ms
+     {"@rid": "#114:0", "@class": "INITIATED", "out": "#34:0", "in": "#42:0", "relationshipCreatedAt": "2026-12-24 06:51:58", "source": "core-banking"}
+
+[6] CREATE EDGE RECEIVED_BY FROM (SELECT FROM Transaction WHERE transactionId = 'DEMO-T1') TO (SELECT FROM Account WHERE accountId = 'DEMO-A2') SET relationshipCreatedAt = sysdate(), source = 'core-banking'
+  -> OK, 1 row(s), 7.2 ms
+     {"@rid": "#122:0", "@class": "RECEIVED_BY", "out": "#42:0", "in": "#35:0", "relationshipCreatedAt": "2026-12-24 06:51:58", "source": "core-banking"}
+
+[7] CREATE EDGE INITIATED FROM (SELECT FROM Account WHERE accountId = 'DEMO-A2') TO (SELECT FROM Transaction WHERE transactionId = 'DEMO-T2') SET relationshipCreatedAt = sysdate(), source = 'core-banking'
+  -> OK, 1 row(s), 24.2 ms
+     {"@rid": "#115:0", "@class": "INITIATED", "out": "#35:0", "in": "#43:0", "relationshipCreatedAt": "2026-12-24 06:51:58", "source": "core-banking"}
+
+[8] CREATE EDGE RECEIVED_BY FROM (SELECT FROM Transaction WHERE transactionId = 'DEMO-T2') TO (SELECT FROM Account WHERE accountId = 'DEMO-A3') SET relationshipCreatedAt = sysdate(), source = 'core-banking'
+  -> OK, 1 row(s), 8.4 ms
+     {"@rid": "#123:0", "@class": "RECEIVED_BY", "out": "#43:0", "in": "#36:0", "relationshipCreatedAt": "2026-12-24 06:51:58", "source": "core-banking"}
+
+[9] CREATE EDGE INITIATED FROM (SELECT FROM Account WHERE accountId = 'DEMO-A3') TO (SELECT FROM Transaction WHERE transactionId = 'DEMO-T3') SET relationshipCreatedAt = sysdate(), source = 'core-banking'
+  -> OK, 1 row(s), 6.9 ms
+     {"@rid": "#116:0", "@class": "INITIATED", "out": "#36:0", "in": "#44:0", "relationshipCreatedAt": "2026-12-24 06:51:58", "source": "core-banking"}
+
+[10] CREATE EDGE RECEIVED_BY FROM (SELECT FROM Transaction WHERE transactionId = 'DEMO-T3') TO (SELECT FROM Account WHERE accountId = 'DEMO-A1') SET relationshipCreatedAt = sysdate(), source = 'core-banking'
+  -> OK, 1 row(s), 6.3 ms
+     {"@rid": "#124:0", "@class": "RECEIVED_BY", "out": "#44:0", "in": "#34:0", "relationshipCreatedAt": "2026-12-24 06:51:58", "source": "core-banking"}
+
+[11] CREATE EDGE INITIATED FROM (SELECT FROM Account WHERE accountId = 'DEMO-A4') TO (SELECT FROM Transaction WHERE transactionId = 'DEMO-T4') SET relationshipCreatedAt = sysdate(), source = 'core-banking'
+  -> OK, 1 row(s), 5.9 ms
+     {"@rid": "#117:0", "@class": "INITIATED", "out": "#37:0", "in": "#45:0", "relationshipCreatedAt": "2026-12-24 06:51:58", "source": "core-banking"}
+
+[12] CREATE EDGE RECEIVED_BY FROM (SELECT FROM Transaction WHERE transactionId = 'DEMO-T4') TO (SELECT FROM Account WHERE accountId = 'DEMO-A1') SET relationshipCreatedAt = sysdate(), source = 'core-banking'
+  -> OK, 1 row(s), 7.1 ms
+     {"@rid": "#125:0", "@class": "RECEIVED_BY", "out": "#45:0", "in": "#34:0", "relationshipCreatedAt": "2026-12-24 06:51:58", "source": "core-banking"}
+
+[13] CREATE EDGE INITIATED FROM (SELECT FROM Account WHERE accountId = 'DEMO-A4') TO (SELECT FROM Transaction WHERE transactionId = 'DEMO-T5') SET relationshipCreatedAt = sysdate(), source = 'core-banking'
+  -> OK, 1 row(s), 25.5 ms
+     {"@rid": "#118:0", "@class": "INITIATED", "out": "#37:0", "in": "#46:0", "relationshipCreatedAt": "2026-12-24 06:51:58", "source": "core-banking"}
+
+[14] CREATE EDGE RECEIVED_BY FROM (SELECT FROM Transaction WHERE transactionId = 'DEMO-T5') TO (SELECT FROM Merchant WHERE merchantId = 'DEMO-M1') SET relationshipCreatedAt = sysdate(), source = 'core-banking'
+  -> OK, 1 row(s), 6.1 ms
+     {"@rid": "#126:0", "@class": "RECEIVED_BY", "out": "#46:0", "in": "#50:0", "relationshipCreatedAt": "2026-12-24 06:51:58", "source": "core-banking"}
+
+## Money-flow summary edges
+[15] CREATE EDGE TRANSFERS_TO FROM (SELECT FROM Account WHERE accountId = 'DEMO-A1') TO (SELECT FROM Account WHERE accountId = 'DEMO-A2') SET relationshipCreatedAt = sysdate(), source = 'core-banking', transferCount = 1, totalAmount = 9500, firstTransferAt = '2024-03-10 14:05:00', lastTransferAt = '2024-03-10 14:05:00'
+  -> OK, 1 row(s), 6.8 ms
+     {"@rid": "#130:0", "@class": "TRANSFERS_TO", "out": "#34:0", "in": "#35:0", "relationshipCreatedAt": "2026-12-24 06:51:58", "source": "core-banking", "transferCount": 1, "totalAmount": 9500, "firstTransferAt": "2024-03-10 14:05:00", "lastTransferAt": "2024-03-10 14:05:00"}
+
+[16] CREATE EDGE TRANSFERS_TO FROM (SELECT FROM Account WHERE accountId = 'DEMO-A2') TO (SELECT FROM Account WHERE accountId = 'DEMO-A3') SET relationshipCreatedAt = sysdate(), source = 'core-banking', transferCount = 1, totalAmount = 9400, firstTransferAt = '2024-03-10 14:21:00', lastTransferAt = '2024-03-10 14:21:00'
+  -> OK, 1 row(s), 7.5 ms
+     {"@rid": "#131:0", "@class": "TRANSFERS_TO", "out": "#35:0", "in": "#36:0", "relationshipCreatedAt": "2026-12-24 06:51:58", "source": "core-banking", "transferCount": 1, "totalAmount": 9400, "firstTransferAt": "2024-03-10 14:21:00", "lastTransferAt": "2024-03-10 14:21:00"}
+
+[17] CREATE EDGE TRANSFERS_TO FROM (SELECT FROM Account WHERE accountId = 'DEMO-A3') TO (SELECT FROM Account WHERE accountId = 'DEMO-A1') SET relationshipCreatedAt = sysdate(), source = 'core-banking', transferCount = 1, totalAmount = 9300, firstTransferAt = '2024-03-10 14:38:00', lastTransferAt = '2024-03-10 14:38:00'
+  -> OK, 1 row(s), 6.0 ms
+     {"@rid": "#132:0", "@class": "TRANSFERS_TO", "out": "#36:0", "in": "#34:0", "relationshipCreatedAt": "2026-12-24 06:51:58", "source": "core-banking", "transferCount": 1, "totalAmount": 9300, "firstTransferAt": "2024-03-10 14:38:00", "lastTransferAt": "2024-03-10 14:38:00"}
+
+[18] CREATE EDGE TRANSFERS_TO FROM (SELECT FROM Account WHERE accountId = 'DEMO-A4') TO (SELECT FROM Account WHERE accountId = 'DEMO-A1') SET relationshipCreatedAt = sysdate(), source = 'core-banking', transferCount = 1, totalAmount = 120, firstTransferAt = '2024-03-05 11:00:00', lastTransferAt = '2024-03-05 11:00:00'
+  -> OK, 1 row(s), 23.1 ms
+     {"@rid": "#133:0", "@class": "TRANSFERS_TO", "out": "#37:0", "in": "#34:0", "relationshipCreatedAt": "2026-12-24 06:51:58", "source": "core-banking", "transferCount": 1, "totalAmount": 120, "firstTransferAt": "2024-03-05 11:00:00", "lastTransferAt": "2024-03-05 11:00:00"}
+
+[19] CREATE EDGE PAYS FROM (SELECT FROM Account WHERE accountId = 'DEMO-A4') TO (SELECT FROM Merchant WHERE merchantId = 'DEMO-M1') SET relationshipCreatedAt = sysdate(), source = 'core-banking', paymentCount = 1, totalAmount = 45.6, firstPaymentAt = '2024-03-06 17:30:00', lastPaymentAt = '2024-03-06 17:30:00'
+  -> OK, 1 row(s), 6.9 ms
+     {"@rid": "#138:0", "@class": "PAYS", "out": "#37:0", "in": "#50:0", "relationshipCreatedAt": "2026-12-24 06:51:58", "source": "core-banking", "paymentCount": 1, "totalAmount": 45.6, "firstPaymentAt": "2024-03-06 17:30:00", "lastPaymentAt": "2024-03-06 17:30:00"}
+
+## Devices and addresses
+[20] CREATE EDGE USES_DEVICE FROM (SELECT FROM Customer WHERE customerId = 'DEMO-C1') TO (SELECT FROM Device WHERE deviceId = 'DEMO-D1') SET relationshipCreatedAt = sysdate(), source = 'access-log', lastUsedAt = '2024-03-10 14:40:00'
+  -> OK, 1 row(s), 7.4 ms
+     {"@rid": "#146:0", "@class": "USES_DEVICE", "out": "#26:0", "in": "#58:0", "relationshipCreatedAt": "2026-12-24 06:51:58", "source": "access-log", "lastUsedAt": "2024-03-10 14:40:00"}
+
+[21] CREATE EDGE ACCESSED_FROM FROM (SELECT FROM Customer WHERE customerId = 'DEMO-C1') TO (SELECT FROM IPAddress WHERE ipId = 'DEMO-IP1') SET relationshipCreatedAt = sysdate(), source = 'access-log', lastAccessAt = '2024-03-10 14:40:00'
+  -> OK, 1 row(s), 5.8 ms
+     {"@rid": "#154:0", "@class": "ACCESSED_FROM", "out": "#26:0", "in": "#66:0", "relationshipCreatedAt": "2026-12-24 06:51:58", "source": "access-log", "lastAccessAt": "2024-03-10 14:40:00"}
+
+[22] CREATE EDGE USES_DEVICE FROM (SELECT FROM Customer WHERE customerId = 'DEMO-C2') TO (SELECT FROM Device WHERE deviceId = 'DEMO-D1') SET relationshipCreatedAt = sysdate(), source = 'access-log', lastUsedAt = '2024-03-10 14:40:00'
+  -> OK, 1 row(s), 6.2 ms
+     {"@rid": "#147:0", "@class": "USES_DEVICE", "out": "#27:0", "in": "#58:0", "relationshipCreatedAt": "2026-12-24 06:51:58", "source": "access-log", "lastUsedAt": "2024-03-10 14:40:00"}
+
+[23] CREATE EDGE ACCESSED_FROM FROM (SELECT FROM Customer WHERE customerId = 'DEMO-C2') TO (SELECT FROM IPAddress WHERE ipId = 'DEMO-IP1') SET relationshipCreatedAt = sysdate(), source = 'access-log', lastAccessAt = '2024-03-10 14:40:00'
+  -> OK, 1 row(s), 5.8 ms
+     {"@rid": "#155:0", "@class": "ACCESSED_FROM", "out": "#27:0", "in": "#66:0", "relationshipCreatedAt": "2026-12-24 06:51:58", "source": "access-log", "lastAccessAt": "2024-03-10 14:40:00"}
+
+[24] CREATE EDGE USES_DEVICE FROM (SELECT FROM Customer WHERE customerId = 'DEMO-C3') TO (SELECT FROM Device WHERE deviceId = 'DEMO-D1') SET relationshipCreatedAt = sysdate(), source = 'access-log', lastUsedAt = '2024-03-10 14:40:00'
+  -> OK, 1 row(s), 5.6 ms
+     {"@rid": "#148:0", "@class": "USES_DEVICE", "out": "#28:0", "in": "#58:0", "relationshipCreatedAt": "2026-12-24 06:51:58", "source": "access-log", "lastUsedAt": "2024-03-10 14:40:00"}
+
+[25] CREATE EDGE ACCESSED_FROM FROM (SELECT FROM Customer WHERE customerId = 'DEMO-C3') TO (SELECT FROM IPAddress WHERE ipId = 'DEMO-IP1') SET relationshipCreatedAt = sysdate(), source = 'access-log', lastAccessAt = '2024-03-10 14:40:00'
+  -> OK, 1 row(s), 6.9 ms
+     {"@rid": "#156:0", "@class": "ACCESSED_FROM", "out": "#28:0", "in": "#66:0", "relationshipCreatedAt": "2026-12-24 06:51:58", "source": "access-log", "lastAccessAt": "2024-03-10 14:40:00"}
+
+[26] CREATE EDGE USES_DEVICE FROM (SELECT FROM Customer WHERE customerId = 'DEMO-C4') TO (SELECT FROM Device WHERE deviceId = 'DEMO-D2') SET relationshipCreatedAt = sysdate(), source = 'access-log', lastUsedAt = '2024-03-10 14:40:00'
+  -> OK, 1 row(s), 6.3 ms
+     {"@rid": "#149:0", "@class": "USES_DEVICE", "out": "#29:0", "in": "#59:0", "relationshipCreatedAt": "2026-12-24 06:51:58", "source": "access-log", "lastUsedAt": "2024-03-10 14:40:00"}
+
+[27] CREATE EDGE ACCESSED_FROM FROM (SELECT FROM Customer WHERE customerId = 'DEMO-C4') TO (SELECT FROM IPAddress WHERE ipId = 'DEMO-IP2') SET relationshipCreatedAt = sysdate(), source = 'access-log', lastAccessAt = '2024-03-10 14:40:00'
+  -> OK, 1 row(s), 5.8 ms
+     {"@rid": "#157:0", "@class": "ACCESSED_FROM", "out": "#29:0", "in": "#67:0", "relationshipCreatedAt": "2026-12-24 06:51:58", "source": "access-log", "lastAccessAt": "2024-03-10 14:40:00"}
+
+[28] CREATE EDGE LOCATED_AT FROM (SELECT FROM Device WHERE deviceId = 'DEMO-D1') TO (SELECT FROM IPAddress WHERE ipId = 'DEMO-IP1') SET relationshipCreatedAt = sysdate(), source = 'access-log'
+  -> OK, 1 row(s), 7.0 ms
+     {"@rid": "#162:0", "@class": "LOCATED_AT", "out": "#58:0", "in": "#66:0", "relationshipCreatedAt": "2026-12-24 06:51:58", "source": "access-log"}
+
+[29] CREATE EDGE LOCATED_AT FROM (SELECT FROM Device WHERE deviceId = 'DEMO-D2') TO (SELECT FROM IPAddress WHERE ipId = 'DEMO-IP2') SET relationshipCreatedAt = sysdate(), source = 'access-log'
+  -> OK, 1 row(s), 6.7 ms
+     {"@rid": "#163:0", "@class": "LOCATED_AT", "out": "#59:0", "in": "#67:0", "relationshipCreatedAt": "2026-12-24 06:51:58", "source": "access-log"}
+
+## Inferred association
+[30] CREATE EDGE ASSOCIATED_WITH FROM (SELECT FROM Customer WHERE customerId = 'DEMO-C1') TO (SELECT FROM Customer WHERE customerId = 'DEMO-C2') SET relationshipCreatedAt = sysdate(), source = 'risk-engine', relationshipType = 'SHARED_DEVICE', confidence = 0.85, notes = 'Same device and proxy address'
+  -> OK, 1 row(s), 7.4 ms
+     {"@rid": "#170:0", "@class": "ASSOCIATED_WITH", "out": "#26:0", "in": "#27:0", "relationshipCreatedAt": "2026-12-24 06:51:58", "source": "risk-engine", "relationshipType": "SHARED_DEVICE", "confidence": 0.85, "notes": "Same device and proxy address"}
+
+## Alert and case
+[31] CREATE EDGE GENERATED_ALERT FROM (SELECT FROM Account WHERE accountId = 'DEMO-A1') TO (SELECT FROM Alert WHERE alertId = 'DEMO-AL1') SET relationshipCreatedAt = sysdate(), source = 'risk-engine'
+  -> OK, 1 row(s), 5.6 ms
+     {"@rid": "#178:0", "@class": "GENERATED_ALERT", "out": "#34:0", "in": "#74:0", "relationshipCreatedAt": "2026-12-24 06:51:58", "source": "risk-engine"}
+
+[32] CREATE EDGE GENERATED_ALERT FROM (SELECT FROM Transaction WHERE transactionId = 'DEMO-T3') TO (SELECT FROM Alert WHERE alertId = 'DEMO-AL1') SET relationshipCreatedAt = sysdate(), source = 'risk-engine'
+  -> OK, 1 row(s), 7.6 ms
+     {"@rid": "#179:0", "@class": "GENERATED_ALERT", "out": "#44:0", "in": "#74:0", "relationshipCreatedAt": "2026-12-24 06:51:58", "source": "risk-engine"}
+
+[33] CREATE EDGE INVESTIGATED_IN FROM (SELECT FROM Alert WHERE alertId = 'DEMO-AL1') TO (SELECT FROM Investigation WHERE caseId = 'DEMO-CASE1') SET relationshipCreatedAt = sysdate(), source = 'case-management'
+  -> OK, 1 row(s), 7.4 ms
+     {"@rid": "#186:0", "@class": "INVESTIGATED_IN", "out": "#74:0", "in": "#82:0", "relationshipCreatedAt": "2026-12-24 06:51:58", "source": "case-management"}
+
+[34] CREATE EDGE ASSIGNED_TO FROM (SELECT FROM Investigation WHERE caseId = 'DEMO-CASE1') TO (SELECT FROM Investigator WHERE investigatorId = 'DEMO-INV1') SET relationshipCreatedAt = sysdate(), source = 'case-management'
+  -> OK, 1 row(s), 8.6 ms
+     {"@rid": "#194:0", "@class": "ASSIGNED_TO", "out": "#82:0", "in": "#90:0", "relationshipCreatedAt": "2026-12-24 06:51:58", "source": "case-management"}
+
+[35] CREATE EDGE CONTAINS_EVIDENCE FROM (SELECT FROM Investigation WHERE caseId = 'DEMO-CASE1') TO (SELECT FROM Evidence WHERE evidenceId = 'DEMO-E1') SET relationshipCreatedAt = sysdate(), source = 'case-management'
+  -> OK, 1 row(s), 9.1 ms
+     {"@rid": "#202:0", "@class": "CONTAINS_EVIDENCE", "out": "#82:0", "in": "#98:0", "relationshipCreatedAt": "2026-12-24 06:51:58", "source": "case-management"}
+
+## Typed endpoints: a customer cannot own a device
+[36] CREATE EDGE OWNS FROM (SELECT FROM Customer WHERE customerId = 'DEMO-C1') TO (SELECT FROM Device WHERE deviceId = 'DEMO-D1')
+  -> OK, rejected as expected: HTTP 500: com.orientechnologies.orient.core.exception.OValidationException: The field 'OWNS.in' has been declared as LINK of type 'Account' but the value is the document #58:0 of class 'Device'	DB name="graphsentinel"	Error Code="4"
+
+## Unique pair: the same ownership cannot be recorded twice
+[37] CREATE EDGE OWNS FROM (SELECT FROM Customer WHERE customerId = 'DEMO-C1') TO (SELECT FROM Account WHERE accountId = 'DEMO-A1')
+  -> OK, rejected as expected: HTTP 500: com.orientechnologies.orient.core.storage.ORecordDuplicatedException: Cannot index record #110:0: found duplicated key 'OCompositeKey{keys=[#26:0, #34:0]}' in index 'OWNS_unique_pair' previously assigned to the record #106:0	DB name="graphsentinel" INDEX=OWNS_unique_pair RID=#106:0
+
+## Edges attached to the first account
+[38] SELECT inE('OWNS').size() AS owns, outE('INITIATED').size() AS initiated, inE('RECEIVED_BY').size() AS received, bothE('TRANSFERS_TO').size() AS transfers, outE('GENERATED_ALERT').size() AS alerts FROM Account WHERE accountId = 'DEMO-A1'
+  -> OK, 1 row(s), 6.8 ms
+     {"owns": 1, "initiated": 1, "received": 2, "transfers": 3, "alerts": 1}
+
+===== 06_edge_creation.sql: PASSED

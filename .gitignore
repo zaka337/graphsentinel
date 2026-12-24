@@ -1,0 +1,11 @@
+.env
+database/runtime/
+database/backups/*
+!database/backups/.gitkeep
+node_modules/
+.next/
+__pycache__/
+.venv/
+.pytest_cache/
+*.log
+.ruff_cache/

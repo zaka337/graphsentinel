@@ -1,0 +1,78 @@
+===== 11_graph_queries.sql
+
+## One hop: accounts owned by a customer
+[1] SELECT expand(out('OWNS')) FROM Customer WHERE customerId = 'DEMO-C1'
+  -> OK, 1 row(s), 15.1 ms
+     {"@rid": "#34:0", "@class": "Account", "currentBalance": 1450.25, "accountId": "DEMO-A1", "accountNumber": "SYN-ACC-0001", "accountType": "CHECKING", "currency": "USD", "accountStatus": "ACTIVE", "openedAt": "2024-02-01 09:00:00", "openingBalance": null, "riskScore": 95, "riskCategory": "CRITICAL"}
+
+## Customers sharing a device
+[2] SELECT deviceId, in('USES_DEVICE').fullName AS customers FROM Device WHERE in('USES_DEVICE').size() > 1 AND deviceId LIKE 'DEMO-%'
+  -> OK, 1 row(s), 10.9 ms
+     {"deviceId": "DEMO-D1", "customers": ["Ana Demo", "Ben Demo", "Cara Demo"]}
+
+## The same question as a pattern (MATCH)
+[3] SELECT customerA, customerB, device FROM (MATCH {class: Customer, as: a, where: (customerId LIKE 'DEMO-%')} -USES_DEVICE-> {as: d} <-USES_DEVICE- {class: Customer, as: b} RETURN a.customerId AS idA, b.customerId AS idB, a.fullName AS customerA, b.fullName AS customerB, d.deviceId AS device) WHERE idA < idB
+  -> OK, 3 row(s), 27.7 ms
+     {"customerA": "Ana Demo", "customerB": "Ben Demo", "device": "DEMO-D1"}
+     {"customerA": "Ana Demo", "customerB": "Cara Demo", "device": "DEMO-D1"}
+     {"customerA": "Ben Demo", "customerB": "Cara Demo", "device": "DEMO-D1"}
+
+## Follow the money: every account reachable within three transfers
+[4] SELECT accountId, $depth AS hops FROM (TRAVERSE out('TRANSFERS_TO') FROM (SELECT FROM Account WHERE accountId = 'DEMO-A4') MAXDEPTH 3 STRATEGY BREADTH_FIRST) WHERE $depth > 0
+  -> OK, 3 row(s), 26.2 ms
+     {"accountId": "DEMO-A1", "hops": 1}
+     {"accountId": "DEMO-A2", "hops": 2}
+     {"accountId": "DEMO-A3", "hops": 3}
+
+## Circular transfers through three accounts
+[5] SELECT FROM (MATCH {class: Account, as: a, where: (accountId LIKE 'DEMO-%')} -TRANSFERS_TO-> {as: b} -TRANSFERS_TO-> {as: c} -TRANSFERS_TO-> {as: a} RETURN a.accountId AS first, b.accountId AS second, c.accountId AS third) WHERE first < second AND first < third
+  -> OK, 1 row(s), 23.5 ms
+     {"first": "DEMO-A1", "second": "DEMO-A2", "third": "DEMO-A3"}
+
+## Shortest path between two customers
+[6] SELECT expand(path) FROM (SELECT shortestPath((SELECT FROM Customer WHERE customerId = 'DEMO-C1'), (SELECT FROM Customer WHERE customerId = 'DEMO-C4'), 'BOTH') AS path)
+  -> OK, 4 row(s), 23.4 ms
+     {"@rid": "#26:0", "@class": "Customer", "customerId": "DEMO-C1", "fullName": "Ana Demo", "email": "ana.demo@example.com", "phone": "+1-555-0101", "nationalIdReference": "SYN-0001", "dateOfBirth": "1988-04-12 00:00:00", "registrationDate": "2024-02-01 00:00:00", "riskLevel": "CRITICAL", "accountStatus": "ACTIVE", "createdAt": "2026-12-24 06:51:58", "temporaryFlag": null, "riskScore": 95}
+     {"@rid": "#34:0", "@class": "Account", "currentBalance": 1450.25, "accountId": "DEMO-A1", "accountNumber": "SYN-ACC-0001", "accountType": "CHECKING", "currency": "USD", "accountStatus": "ACTIVE", "openedAt": "2024-02-01 09:00:00", "openingBalance": null, "riskScore": 95, "riskCategory": "CRITICAL"}
+     {"@rid": "#37:0", "@class": "Account", "currentBalance": 8200.0, "accountId": "DEMO-A4", "accountNumber": "SYN-ACC-0004", "accountType": "SAVINGS", "currency": "USD", "accountStatus": "ACTIVE", "openedAt": "2023-06-15 09:00:00", "openingBalance": null, "riskScore": 10, "riskCategory": "LOW"}
+     {"@rid": "#29:0", "@class": "Customer", "customerId": "DEMO-C4", "fullName": "Dan Demo", "email": "dan.demo@example.com", "phone": "+1-555-0104", "nationalIdReference": "SYN-0004", "dateOfBirth": "1995-07-08 00:00:00", "registrationDate": "2023-06-15 00:00:00", "riskLevel": "LOW", "accountStatus": "ACTIVE", "createdAt": "2026-12-24 06:51:58", "temporaryFlag": null, "riskScore": 10, "updatedAt": "2
+
+## Everything connected to a case
+[7] MATCH {class: Investigation, as: i, where: (caseId = 'DEMO-CASE1')} <-INVESTIGATED_IN- {as: al} <-GENERATED_ALERT- {class: Account, as: ac} <-OWNS- {as: c} -USES_DEVICE-> {as: d} RETURN i.caseId AS caseId, al.alertType AS alert, ac.accountId AS account, c.fullName AS customer, d.deviceId AS device
+  -> OK, 1 row(s), 18.6 ms
+     {"caseId": "DEMO-CASE1", "alert": "CIRCULAR_TRANSFER", "account": "DEMO-A1", "customer": "Ana Demo", "device": "DEMO-D1"}
+
+## Negative condition: device users nobody has linked to Ana yet
+[8] MATCH {class: Customer, as: a, where: (customerId = 'DEMO-C1')} -USES_DEVICE-> {as: d} <-USES_DEVICE- {as: b, where: (customerId <> 'DEMO-C1' AND NOT (both('ASSOCIATED_WITH').customerId CONTAINS 'DEMO-C1'))} RETURN b.fullName AS unlinked
+  -> OK, 1 row(s), 5.4 ms
+     {"unlinked": "Cara Demo"}
+
+## Execution plan of the ring query
+[9] EXPLAIN MATCH {class: Account, as: a, where: (accountId = 'DEMO-A1')} -TRANSFERS_TO-> {as: b} -TRANSFERS_TO-> {as: c} -TRANSFERS_TO-> {as: a} RETURN a.accountId, b.accountId, c.accountId
+  -> OK, 1 row(s), 20.2 ms
+     + PREFETCH a
+        + FETCH FROM INDEX Account.accountId
+          accountId = 'DEMO-A1'
+        + EXTRACT VALUE FROM INDEX ENTRY
+          filtering clusters [34,35,36,37,38,39,40,41]
+        + FILTER ITEMS BY CLASS 
+          Account
+     + SET 
+        a
+       AS
+        + FETCH FROM INDEX Account.accountId
+          accountId = 'DEMO-A1'
+        + EXTRACT VALUE FROM INDEX ENTRY
+          filtering clusters [34,35,36,37,38,39,40,41]
+        + FILTER ITEMS BY CLASS 
+          Account
+     + MATCH      ---->
+       {a}.out("TRANSFERS_TO"){b}
+     + MATCH      ---->
+       {b}.out("TRANSFERS_TO"){c}
+     + MATCH      <----
+       {c}.out("TRANSFERS_TO"){a}
+     + CALCULATE PROJECTIONS
+       a.accountId, b.accountId, c.accountId
+
+===== 11_graph_queries.sql: PASSED

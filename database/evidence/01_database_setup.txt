@@ -1,0 +1,46 @@
+===== 01_database_setup.sql
+
+## Create the database
+[1] CREATE DATABASE ${ORIENTDB_DATABASE} plocal IF NOT EXISTS users (admin IDENTIFIED BY '${ORIENTDB_ADMIN_PASSWORD}' ROLE admin)
+  -> OK, 1 row(s), 38.6 ms
+     {"operation": "create database", "name": "graphsentinel", "created": false, "existing": true}
+
+## Store and display every date in UTC with a fixed format
+[2] ALTER DATABASE TIMEZONE 'UTC'
+  -> OK, 1 row(s), 8.8 ms
+     {"operation": "alter database", "attribute": "TIMEZONE", "oldValue": "UTC", "newValue": "UTC"}
+
+[3] ALTER DATABASE DATEFORMAT 'yyyy-MM-dd'
+  -> OK, 1 row(s), 15.0 ms
+     {"operation": "alter database", "attribute": "DATEFORMAT", "oldValue": "yyyy-MM-dd", "newValue": "yyyy-MM-dd"}
+
+[4] ALTER DATABASE DATETIMEFORMAT 'yyyy-MM-dd HH:mm:ss'
+  -> OK, 1 row(s), 14.6 ms
+     {"operation": "alter database", "attribute": "DATETIMEFORMAT", "oldValue": "yyyy-MM-dd HH:mm:ss", "newValue": "yyyy-MM-dd HH:mm:ss"}
+
+## Recreate the application account (role writer: data yes, schema no)
+[5] DELETE FROM OUser WHERE name = 'gs_app'
+  -> OK, 1 row(s), 18.2 ms
+     {"count": 1}
+
+[6] CREATE USER gs_app IDENTIFIED BY '${ORIENTDB_APP_PASSWORD}' ROLE writer
+  -> OK, 1 row(s), 32.4 ms
+     {"@rid": "#6:5", "@class": "OUser", "name": "gs_app", "status": "ACTIVE", "roles": ["#5:2"]}
+
+## Recreate the read-only account (role reader)
+[7] DELETE FROM OUser WHERE name = 'gs_reader'
+  -> OK, 1 row(s), 12.2 ms
+     {"count": 1}
+
+[8] CREATE USER gs_reader IDENTIFIED BY '${ORIENTDB_READER_PASSWORD}' ROLE reader
+  -> OK, 1 row(s), 34.0 ms
+     {"@rid": "#6:6", "@class": "OUser", "name": "gs_reader", "status": "ACTIVE", "roles": ["#5:1"]}
+
+## Show the accounts
+[9] SELECT name, status, roles.name AS roles FROM OUser ORDER BY name
+  -> OK, 3 row(s), 14.4 ms
+     {"name": "admin", "status": "ACTIVE", "roles": ["admin"]}
+     {"name": "gs_app", "status": "ACTIVE", "roles": ["writer"]}
+     {"name": "gs_reader", "status": "ACTIVE", "roles": ["reader"]}
+
+===== 01_database_setup.sql: PASSED

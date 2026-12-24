@@ -1,0 +1,690 @@
+===== 03_property_definitions.sql
+
+## Shared attributes, inherited by every vertex / every edge
+[1] CREATE PROPERTY GraphEntity.createdAt IF NOT EXISTS DATETIME
+  -> OK, 1 row(s), 2.5 ms
+     {"operation": "create property", "className": "GraphEntity", "propertyName": "createdAt"}
+
+[2] CREATE PROPERTY GraphEntity.updatedAt IF NOT EXISTS DATETIME
+  -> OK, 1 row(s), 25.0 ms
+     {"operation": "create property", "className": "GraphEntity", "propertyName": "updatedAt"}
+
+[3] CREATE PROPERTY Relationship.relationshipCreatedAt IF NOT EXISTS DATETIME
+  -> OK, 1 row(s), 16.4 ms
+     {"operation": "create property", "className": "Relationship", "propertyName": "relationshipCreatedAt"}
+
+[4] CREATE PROPERTY Relationship.relationshipType IF NOT EXISTS STRING
+  -> OK, 1 row(s), 15.3 ms
+     {"operation": "create property", "className": "Relationship", "propertyName": "relationshipType"}
+
+[5] CREATE PROPERTY Relationship.confidence IF NOT EXISTS DOUBLE (MIN 0, MAX 1)
+  -> OK, 1 row(s), 14.8 ms
+     {"operation": "create property", "className": "Relationship", "propertyName": "confidence"}
+
+[6] CREATE PROPERTY Relationship.source IF NOT EXISTS STRING
+  -> OK, 1 row(s), 16.0 ms
+     {"operation": "create property", "className": "Relationship", "propertyName": "source"}
+
+[7] CREATE PROPERTY Relationship.notes IF NOT EXISTS STRING
+  -> OK, 1 row(s), 15.7 ms
+     {"operation": "create property", "className": "Relationship", "propertyName": "notes"}
+
+## Customer
+[8] CREATE PROPERTY Customer.customerId IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, READONLY TRUE)
+  -> OK, 1 row(s), 16.4 ms
+     {"operation": "create property", "className": "Customer", "propertyName": "customerId"}
+
+[9] CREATE PROPERTY Customer.fullName IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, COLLATE ci)
+  -> OK, 1 row(s), 15.2 ms
+     {"operation": "create property", "className": "Customer", "propertyName": "fullName"}
+
+[10] CREATE PROPERTY Customer.email IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, COLLATE ci)
+  -> OK, 1 row(s), 15.9 ms
+     {"operation": "create property", "className": "Customer", "propertyName": "email"}
+
+[11] CREATE PROPERTY Customer.phone IF NOT EXISTS STRING
+  -> OK, 1 row(s), 16.0 ms
+     {"operation": "create property", "className": "Customer", "propertyName": "phone"}
+
+[12] CREATE PROPERTY Customer.nationalIdReference IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 15.0 ms
+     {"operation": "create property", "className": "Customer", "propertyName": "nationalIdReference"}
+
+[13] CREATE PROPERTY Customer.dateOfBirth IF NOT EXISTS DATE
+  -> OK, 1 row(s), 15.3 ms
+     {"operation": "create property", "className": "Customer", "propertyName": "dateOfBirth"}
+
+[14] CREATE PROPERTY Customer.registrationDate IF NOT EXISTS DATE (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 2.5 ms
+     {"operation": "create property", "className": "Customer", "propertyName": "registrationDate"}
+
+[15] CREATE PROPERTY Customer.riskLevel IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, REGEXP 'LOW|MEDIUM|HIGH|CRITICAL')
+  -> OK, 1 row(s), 2.9 ms
+     {"operation": "create property", "className": "Customer", "propertyName": "riskLevel"}
+
+[16] CREATE PROPERTY Customer.riskScore IF NOT EXISTS INTEGER (MIN 0, MAX 100)
+  -> OK, 1 row(s), 25.7 ms
+     {"operation": "create property", "className": "Customer", "propertyName": "riskScore"}
+
+[17] CREATE PROPERTY Customer.accountStatus IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, REGEXP 'ACTIVE|SUSPENDED|CLOSED')
+  -> OK, 1 row(s), 2.3 ms
+     {"operation": "create property", "className": "Customer", "propertyName": "accountStatus"}
+
+## Account
+[18] CREATE PROPERTY Account.accountId IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, READONLY TRUE)
+  -> OK, 1 row(s), 2.3 ms
+     {"operation": "create property", "className": "Account", "propertyName": "accountId"}
+
+[19] CREATE PROPERTY Account.accountNumber IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, READONLY TRUE)
+  -> OK, 1 row(s), 11.9 ms
+     {"operation": "create property", "className": "Account", "propertyName": "accountNumber"}
+
+[20] CREATE PROPERTY Account.accountType IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, REGEXP 'CHECKING|SAVINGS|BUSINESS')
+  -> OK, 1 row(s), 16.0 ms
+     {"operation": "create property", "className": "Account", "propertyName": "accountType"}
+
+[21] CREATE PROPERTY Account.currency IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, MIN 3, MAX 3)
+  -> OK, 1 row(s), 15.2 ms
+     {"operation": "create property", "className": "Account", "propertyName": "currency"}
+
+[22] CREATE PROPERTY Account.currentBalance IF NOT EXISTS DECIMAL (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 14.7 ms
+     {"operation": "create property", "className": "Account", "propertyName": "currentBalance"}
+
+[23] CREATE PROPERTY Account.openingBalance IF NOT EXISTS DECIMAL
+  -> OK, 1 row(s), 15.6 ms
+     {"operation": "create property", "className": "Account", "propertyName": "openingBalance"}
+
+[24] CREATE PROPERTY Account.riskScore IF NOT EXISTS INTEGER (MIN 0, MAX 100)
+  -> OK, 1 row(s), 15.5 ms
+     {"operation": "create property", "className": "Account", "propertyName": "riskScore"}
+
+[25] CREATE PROPERTY Account.riskCategory IF NOT EXISTS STRING (REGEXP 'LOW|MEDIUM|HIGH|CRITICAL')
+  -> OK, 1 row(s), 14.6 ms
+     {"operation": "create property", "className": "Account", "propertyName": "riskCategory"}
+
+[26] CREATE PROPERTY Account.accountStatus IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, REGEXP 'ACTIVE|FROZEN|CLOSED')
+  -> OK, 1 row(s), 15.9 ms
+     {"operation": "create property", "className": "Account", "propertyName": "accountStatus"}
+
+[27] CREATE PROPERTY Account.openedAt IF NOT EXISTS DATETIME (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 14.6 ms
+     {"operation": "create property", "className": "Account", "propertyName": "openedAt"}
+
+[28] CREATE PROPERTY Account.lastActivityAt IF NOT EXISTS DATETIME
+  -> OK, 1 row(s), 15.3 ms
+     {"operation": "create property", "className": "Account", "propertyName": "lastActivityAt"}
+
+## Transaction
+[29] CREATE PROPERTY Transaction.transactionId IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, READONLY TRUE)
+  -> OK, 1 row(s), 15.9 ms
+     {"operation": "create property", "className": "Transaction", "propertyName": "transactionId"}
+
+[30] CREATE PROPERTY Transaction.amount IF NOT EXISTS DECIMAL (MANDATORY TRUE, NOTNULL TRUE, MIN 0)
+  -> OK, 1 row(s), 15.7 ms
+     {"operation": "create property", "className": "Transaction", "propertyName": "amount"}
+
+[31] CREATE PROPERTY Transaction.currency IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, MIN 3, MAX 3)
+  -> OK, 1 row(s), 16.2 ms
+     {"operation": "create property", "className": "Transaction", "propertyName": "currency"}
+
+[32] CREATE PROPERTY Transaction.transactionType IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, REGEXP 'TRANSFER|PAYMENT|DEPOSIT|WITHDRAWAL')
+  -> OK, 1 row(s), 2.9 ms
+     {"operation": "create property", "className": "Transaction", "propertyName": "transactionType"}
+
+[33] CREATE PROPERTY Transaction.transactionStatus IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, REGEXP 'PENDING|COMPLETED|FAILED|REVERSED')
+  -> OK, 1 row(s), 12.3 ms
+     {"operation": "create property", "className": "Transaction", "propertyName": "transactionStatus"}
+
+[34] CREATE PROPERTY Transaction.timestamp IF NOT EXISTS DATETIME (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 15.4 ms
+     {"operation": "create property", "className": "Transaction", "propertyName": "timestamp"}
+
+[35] CREATE PROPERTY Transaction.description IF NOT EXISTS STRING
+  -> OK, 1 row(s), 14.9 ms
+     {"operation": "create property", "className": "Transaction", "propertyName": "description"}
+
+[36] CREATE PROPERTY Transaction.channel IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, REGEXP 'MOBILE|WEB|BRANCH|ATM|POS')
+  -> OK, 1 row(s), 2.0 ms
+     {"operation": "create property", "className": "Transaction", "propertyName": "channel"}
+
+[37] CREATE PROPERTY Transaction.riskScore IF NOT EXISTS INTEGER (MIN 0, MAX 100)
+  -> OK, 1 row(s), 13.5 ms
+     {"operation": "create property", "className": "Transaction", "propertyName": "riskScore"}
+
+[38] CREATE PROPERTY Transaction.riskCategory IF NOT EXISTS STRING (REGEXP 'LOW|MEDIUM|HIGH|CRITICAL')
+  -> OK, 1 row(s), 15.9 ms
+     {"operation": "create property", "className": "Transaction", "propertyName": "riskCategory"}
+
+[39] CREATE PROPERTY Transaction.metadata IF NOT EXISTS EMBEDDEDMAP
+  -> OK, 1 row(s), 16.2 ms
+     {"operation": "create property", "className": "Transaction", "propertyName": "metadata"}
+
+## Merchant
+[40] CREATE PROPERTY Merchant.merchantId IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, READONLY TRUE)
+  -> OK, 1 row(s), 15.9 ms
+     {"operation": "create property", "className": "Merchant", "propertyName": "merchantId"}
+
+[41] CREATE PROPERTY Merchant.merchantName IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, COLLATE ci)
+  -> OK, 1 row(s), 15.2 ms
+     {"operation": "create property", "className": "Merchant", "propertyName": "merchantName"}
+
+[42] CREATE PROPERTY Merchant.category IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 14.6 ms
+     {"operation": "create property", "className": "Merchant", "propertyName": "category"}
+
+[43] CREATE PROPERTY Merchant.country IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 15.8 ms
+     {"operation": "create property", "className": "Merchant", "propertyName": "country"}
+
+[44] CREATE PROPERTY Merchant.riskCategory IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, REGEXP 'LOW|MEDIUM|HIGH|CRITICAL')
+  -> OK, 1 row(s), 2.1 ms
+     {"operation": "create property", "className": "Merchant", "propertyName": "riskCategory"}
+
+[45] CREATE PROPERTY Merchant.status IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, REGEXP 'ACTIVE|SUSPENDED')
+  -> OK, 1 row(s), 13.5 ms
+     {"operation": "create property", "className": "Merchant", "propertyName": "status"}
+
+## Device
+[46] CREATE PROPERTY Device.deviceId IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, READONLY TRUE)
+  -> OK, 1 row(s), 16.3 ms
+     {"operation": "create property", "className": "Device", "propertyName": "deviceId"}
+
+[47] CREATE PROPERTY Device.deviceType IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, REGEXP 'MOBILE|DESKTOP|TABLET')
+  -> OK, 1 row(s), 15.7 ms
+     {"operation": "create property", "className": "Device", "propertyName": "deviceType"}
+
+[48] CREATE PROPERTY Device.operatingSystem IF NOT EXISTS STRING
+  -> OK, 1 row(s), 3.2 ms
+     {"operation": "create property", "className": "Device", "propertyName": "operatingSystem"}
+
+[49] CREATE PROPERTY Device.browser IF NOT EXISTS STRING
+  -> OK, 1 row(s), 12.4 ms
+     {"operation": "create property", "className": "Device", "propertyName": "browser"}
+
+[50] CREATE PROPERTY Device.firstSeen IF NOT EXISTS DATETIME (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 15.7 ms
+     {"operation": "create property", "className": "Device", "propertyName": "firstSeen"}
+
+[51] CREATE PROPERTY Device.lastSeen IF NOT EXISTS DATETIME (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 15.1 ms
+     {"operation": "create property", "className": "Device", "propertyName": "lastSeen"}
+
+[52] CREATE PROPERTY Device.deviceFingerprint IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, READONLY TRUE)
+  -> OK, 1 row(s), 15.7 ms
+     {"operation": "create property", "className": "Device", "propertyName": "deviceFingerprint"}
+
+## IPAddress
+[53] CREATE PROPERTY IPAddress.ipId IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, READONLY TRUE)
+  -> OK, 1 row(s), 14.8 ms
+     {"operation": "create property", "className": "IPAddress", "propertyName": "ipId"}
+
+[54] CREATE PROPERTY IPAddress.ipAddress IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, READONLY TRUE)
+  -> OK, 1 row(s), 15.9 ms
+     {"operation": "create property", "className": "IPAddress", "propertyName": "ipAddress"}
+
+[55] CREATE PROPERTY IPAddress.country IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 15.7 ms
+     {"operation": "create property", "className": "IPAddress", "propertyName": "country"}
+
+[56] CREATE PROPERTY IPAddress.city IF NOT EXISTS STRING
+  -> OK, 1 row(s), 2.2 ms
+     {"operation": "create property", "className": "IPAddress", "propertyName": "city"}
+
+[57] CREATE PROPERTY IPAddress.isp IF NOT EXISTS STRING
+  -> OK, 1 row(s), 13.3 ms
+     {"operation": "create property", "className": "IPAddress", "propertyName": "isp"}
+
+[58] CREATE PROPERTY IPAddress.isProxy IF NOT EXISTS BOOLEAN (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 2.2 ms
+     {"operation": "create property", "className": "IPAddress", "propertyName": "isProxy"}
+
+[59] CREATE PROPERTY IPAddress.firstSeen IF NOT EXISTS DATETIME (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 13.2 ms
+     {"operation": "create property", "className": "IPAddress", "propertyName": "firstSeen"}
+
+[60] CREATE PROPERTY IPAddress.lastSeen IF NOT EXISTS DATETIME (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 15.1 ms
+     {"operation": "create property", "className": "IPAddress", "propertyName": "lastSeen"}
+
+## Alert
+[61] CREATE PROPERTY Alert.alertId IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, READONLY TRUE)
+  -> OK, 1 row(s), 15.1 ms
+     {"operation": "create property", "className": "Alert", "propertyName": "alertId"}
+
+[62] CREATE PROPERTY Alert.alertType IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 15.7 ms
+     {"operation": "create property", "className": "Alert", "propertyName": "alertType"}
+
+[63] CREATE PROPERTY Alert.severity IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, REGEXP 'LOW|MEDIUM|HIGH|CRITICAL')
+  -> OK, 1 row(s), 2.1 ms
+     {"operation": "create property", "className": "Alert", "propertyName": "severity"}
+
+[64] CREATE PROPERTY Alert.description IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 12.7 ms
+     {"operation": "create property", "className": "Alert", "propertyName": "description"}
+
+[65] CREATE PROPERTY Alert.status IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, REGEXP 'NEW|REVIEWED|LINKED|RESOLVED')
+  -> OK, 1 row(s), 15.1 ms
+     {"operation": "create property", "className": "Alert", "propertyName": "status"}
+
+[66] CREATE PROPERTY Alert.riskScore IF NOT EXISTS INTEGER (MANDATORY TRUE, NOTNULL TRUE, MIN 0, MAX 100)
+  -> OK, 1 row(s), 16.1 ms
+     {"operation": "create property", "className": "Alert", "propertyName": "riskScore"}
+
+[67] CREATE PROPERTY Alert.details IF NOT EXISTS EMBEDDEDMAP
+  -> OK, 1 row(s), 15.9 ms
+     {"operation": "create property", "className": "Alert", "propertyName": "details"}
+
+## Investigation
+[68] CREATE PROPERTY Investigation.caseId IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, READONLY TRUE)
+  -> OK, 1 row(s), 15.8 ms
+     {"operation": "create property", "className": "Investigation", "propertyName": "caseId"}
+
+[69] CREATE PROPERTY Investigation.title IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 15.6 ms
+     {"operation": "create property", "className": "Investigation", "propertyName": "title"}
+
+[70] CREATE PROPERTY Investigation.description IF NOT EXISTS STRING
+  -> OK, 1 row(s), 15.1 ms
+     {"operation": "create property", "className": "Investigation", "propertyName": "description"}
+
+[71] CREATE PROPERTY Investigation.priority IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, REGEXP 'LOW|MEDIUM|HIGH|CRITICAL')
+  -> OK, 1 row(s), 14.9 ms
+     {"operation": "create property", "className": "Investigation", "propertyName": "priority"}
+
+[72] CREATE PROPERTY Investigation.status IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, REGEXP 'OPEN|UNDER_REVIEW|ESCALATED|RESOLVED|CLOSED')
+  -> OK, 1 row(s), 16.1 ms
+     {"operation": "create property", "className": "Investigation", "propertyName": "status"}
+
+[73] CREATE PROPERTY Investigation.riskScore IF NOT EXISTS INTEGER (MIN 0, MAX 100)
+  -> OK, 1 row(s), 15.3 ms
+     {"operation": "create property", "className": "Investigation", "propertyName": "riskScore"}
+
+[74] CREATE PROPERTY Investigation.resolution IF NOT EXISTS STRING
+  -> OK, 1 row(s), 14.9 ms
+     {"operation": "create property", "className": "Investigation", "propertyName": "resolution"}
+
+[75] CREATE PROPERTY Investigation.metadata IF NOT EXISTS EMBEDDEDMAP
+  -> OK, 1 row(s), 16.0 ms
+     {"operation": "create property", "className": "Investigation", "propertyName": "metadata"}
+
+## Investigator
+[76] CREATE PROPERTY Investigator.investigatorId IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, READONLY TRUE)
+  -> OK, 1 row(s), 14.7 ms
+     {"operation": "create property", "className": "Investigator", "propertyName": "investigatorId"}
+
+[77] CREATE PROPERTY Investigator.name IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 2.3 ms
+     {"operation": "create property", "className": "Investigator", "propertyName": "name"}
+
+[78] CREATE PROPERTY Investigator.email IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, COLLATE ci)
+  -> OK, 1 row(s), 12.9 ms
+     {"operation": "create property", "className": "Investigator", "propertyName": "email"}
+
+[79] CREATE PROPERTY Investigator.department IF NOT EXISTS STRING
+  -> OK, 1 row(s), 15.5 ms
+     {"operation": "create property", "className": "Investigator", "propertyName": "department"}
+
+[80] CREATE PROPERTY Investigator.status IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, REGEXP 'ACTIVE|INACTIVE')
+  -> OK, 1 row(s), 15.1 ms
+     {"operation": "create property", "className": "Investigator", "propertyName": "status"}
+
+## Evidence
+[81] CREATE PROPERTY Evidence.evidenceId IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, READONLY TRUE)
+  -> OK, 1 row(s), 14.7 ms
+     {"operation": "create property", "className": "Evidence", "propertyName": "evidenceId"}
+
+[82] CREATE PROPERTY Evidence.evidenceType IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 15.4 ms
+     {"operation": "create property", "className": "Evidence", "propertyName": "evidenceType"}
+
+[83] CREATE PROPERTY Evidence.description IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 2.2 ms
+     {"operation": "create property", "className": "Evidence", "propertyName": "description"}
+
+[84] CREATE PROPERTY Evidence.source IF NOT EXISTS STRING
+  -> OK, 1 row(s), 13.6 ms
+     {"operation": "create property", "className": "Evidence", "propertyName": "source"}
+
+[85] CREATE PROPERTY Evidence.metadata IF NOT EXISTS EMBEDDEDMAP
+  -> OK, 1 row(s), 2.2 ms
+     {"operation": "create property", "className": "Evidence", "propertyName": "metadata"}
+
+## Document class ApplicationUser
+[86] CREATE PROPERTY ApplicationUser.userId IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, READONLY TRUE)
+  -> OK, 1 row(s), 12.8 ms
+     {"operation": "create property", "className": "ApplicationUser", "propertyName": "userId"}
+
+[87] CREATE PROPERTY ApplicationUser.fullName IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 16.0 ms
+     {"operation": "create property", "className": "ApplicationUser", "propertyName": "fullName"}
+
+[88] CREATE PROPERTY ApplicationUser.email IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, COLLATE ci)
+  -> OK, 1 row(s), 15.6 ms
+     {"operation": "create property", "className": "ApplicationUser", "propertyName": "email"}
+
+[89] CREATE PROPERTY ApplicationUser.passwordHash IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 15.2 ms
+     {"operation": "create property", "className": "ApplicationUser", "propertyName": "passwordHash"}
+
+[90] CREATE PROPERTY ApplicationUser.role IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, REGEXP 'ADMINISTRATOR|INVESTIGATOR|AUDITOR')
+  -> OK, 1 row(s), 15.4 ms
+     {"operation": "create property", "className": "ApplicationUser", "propertyName": "role"}
+
+[91] CREATE PROPERTY ApplicationUser.isActive IF NOT EXISTS BOOLEAN (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 15.5 ms
+     {"operation": "create property", "className": "ApplicationUser", "propertyName": "isActive"}
+
+[92] CREATE PROPERTY ApplicationUser.createdAt IF NOT EXISTS DATETIME (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 15.4 ms
+     {"operation": "create property", "className": "ApplicationUser", "propertyName": "createdAt"}
+
+[93] CREATE PROPERTY ApplicationUser.lastLogin IF NOT EXISTS DATETIME
+  -> OK, 1 row(s), 16.0 ms
+     {"operation": "create property", "className": "ApplicationUser", "propertyName": "lastLogin"}
+
+## Document class UserSession
+[94] CREATE PROPERTY UserSession.sessionId IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, READONLY TRUE)
+  -> OK, 1 row(s), 15.2 ms
+     {"operation": "create property", "className": "UserSession", "propertyName": "sessionId"}
+
+[95] CREATE PROPERTY UserSession.user IF NOT EXISTS LINK ApplicationUser (MANDATORY TRUE, NOTNULL TRUE, READONLY TRUE)
+  -> OK, 1 row(s), 15.5 ms
+     {"operation": "create property", "className": "UserSession", "propertyName": "user"}
+
+[96] CREATE PROPERTY UserSession.createdAt IF NOT EXISTS DATETIME (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 16.2 ms
+     {"operation": "create property", "className": "UserSession", "propertyName": "createdAt"}
+
+[97] CREATE PROPERTY UserSession.expiresAt IF NOT EXISTS DATETIME (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 15.5 ms
+     {"operation": "create property", "className": "UserSession", "propertyName": "expiresAt"}
+
+[98] CREATE PROPERTY UserSession.revokedAt IF NOT EXISTS DATETIME
+  -> OK, 1 row(s), 15.2 ms
+     {"operation": "create property", "className": "UserSession", "propertyName": "revokedAt"}
+
+## Document class AuditEvent (append-only, so READONLY)
+[99] CREATE PROPERTY AuditEvent.eventId IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, READONLY TRUE)
+  -> OK, 1 row(s), 16.0 ms
+     {"operation": "create property", "className": "AuditEvent", "propertyName": "eventId"}
+
+[100] CREATE PROPERTY AuditEvent.eventType IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, READONLY TRUE)
+  -> OK, 1 row(s), 2.1 ms
+     {"operation": "create property", "className": "AuditEvent", "propertyName": "eventType"}
+
+[101] CREATE PROPERTY AuditEvent.actor IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, READONLY TRUE)
+  -> OK, 1 row(s), 13.6 ms
+     {"operation": "create property", "className": "AuditEvent", "propertyName": "actor"}
+
+[102] CREATE PROPERTY AuditEvent.occurredAt IF NOT EXISTS DATETIME (MANDATORY TRUE, NOTNULL TRUE, READONLY TRUE)
+  -> OK, 1 row(s), 15.2 ms
+     {"operation": "create property", "className": "AuditEvent", "propertyName": "occurredAt"}
+
+[103] CREATE PROPERTY AuditEvent.details IF NOT EXISTS EMBEDDEDMAP
+  -> OK, 1 row(s), 3.2 ms
+     {"operation": "create property", "className": "AuditEvent", "propertyName": "details"}
+
+## Document class RiskAssessment
+[104] CREATE PROPERTY RiskAssessment.assessmentId IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, READONLY TRUE)
+  -> OK, 1 row(s), 26.8 ms
+     {"operation": "create property", "className": "RiskAssessment", "propertyName": "assessmentId"}
+
+[105] CREATE PROPERTY RiskAssessment.subject IF NOT EXISTS LINK V (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 15.3 ms
+     {"operation": "create property", "className": "RiskAssessment", "propertyName": "subject"}
+
+[106] CREATE PROPERTY RiskAssessment.score IF NOT EXISTS INTEGER (MANDATORY TRUE, NOTNULL TRUE, MIN 0, MAX 100)
+  -> OK, 1 row(s), 15.6 ms
+     {"operation": "create property", "className": "RiskAssessment", "propertyName": "score"}
+
+[107] CREATE PROPERTY RiskAssessment.category IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, REGEXP 'LOW|MEDIUM|HIGH|CRITICAL')
+  -> OK, 1 row(s), 15.7 ms
+     {"operation": "create property", "className": "RiskAssessment", "propertyName": "category"}
+
+[108] CREATE PROPERTY RiskAssessment.assessedAt IF NOT EXISTS DATETIME (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 14.9 ms
+     {"operation": "create property", "className": "RiskAssessment", "propertyName": "assessedAt"}
+
+[109] CREATE PROPERTY RiskAssessment.indicators IF NOT EXISTS EMBEDDEDLIST
+  -> OK, 1 row(s), 15.5 ms
+     {"operation": "create property", "className": "RiskAssessment", "propertyName": "indicators"}
+
+## Document class RiskRule
+[110] CREATE PROPERTY RiskRule.ruleId IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, READONLY TRUE)
+  -> OK, 1 row(s), 15.3 ms
+     {"operation": "create property", "className": "RiskRule", "propertyName": "ruleId"}
+
+[111] CREATE PROPERTY RiskRule.name IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 15.0 ms
+     {"operation": "create property", "className": "RiskRule", "propertyName": "name"}
+
+[112] CREATE PROPERTY RiskRule.description IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 16.1 ms
+     {"operation": "create property", "className": "RiskRule", "propertyName": "description"}
+
+[113] CREATE PROPERTY RiskRule.severity IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, REGEXP 'LOW|MEDIUM|HIGH|CRITICAL')
+  -> OK, 1 row(s), 16.0 ms
+     {"operation": "create property", "className": "RiskRule", "propertyName": "severity"}
+
+[114] CREATE PROPERTY RiskRule.points IF NOT EXISTS INTEGER (MANDATORY TRUE, NOTNULL TRUE, MIN 0, MAX 100)
+  -> OK, 1 row(s), 14.8 ms
+     {"operation": "create property", "className": "RiskRule", "propertyName": "points"}
+
+[115] CREATE PROPERTY RiskRule.enabled IF NOT EXISTS BOOLEAN (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 2.2 ms
+     {"operation": "create property", "className": "RiskRule", "propertyName": "enabled"}
+
+[116] CREATE PROPERTY RiskRule.parameters IF NOT EXISTS EMBEDDEDMAP
+  -> OK, 1 row(s), 13.5 ms
+     {"operation": "create property", "className": "RiskRule", "propertyName": "parameters"}
+
+## Document class BenchmarkRun
+[117] CREATE PROPERTY BenchmarkRun.runId IF NOT EXISTS STRING (MANDATORY TRUE, NOTNULL TRUE, READONLY TRUE)
+  -> OK, 1 row(s), 14.8 ms
+     {"operation": "create property", "className": "BenchmarkRun", "propertyName": "runId", "MANDATORY": true, "NOTNULL": true, "READONLY": true}
+
+[118] CREATE PROPERTY BenchmarkRun.startedAt IF NOT EXISTS DATETIME (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 26.6 ms
+     {"operation": "create property", "className": "BenchmarkRun", "propertyName": "startedAt", "MANDATORY": true, "NOTNULL": true}
+
+[119] CREATE PROPERTY BenchmarkRun.environment IF NOT EXISTS EMBEDDEDMAP
+  -> OK, 1 row(s), 23.0 ms
+     {"operation": "create property", "className": "BenchmarkRun", "propertyName": "environment"}
+
+[120] CREATE PROPERTY BenchmarkRun.sizes IF NOT EXISTS EMBEDDEDLIST
+  -> OK, 1 row(s), 7.0 ms
+     {"operation": "create property", "className": "BenchmarkRun", "propertyName": "sizes"}
+
+[121] CREATE PROPERTY BenchmarkRun.results IF NOT EXISTS EMBEDDEDLIST
+  -> OK, 1 row(s), 25.3 ms
+     {"operation": "create property", "className": "BenchmarkRun", "propertyName": "results"}
+
+## Edge endpoints
+[122] CREATE PROPERTY OWNS.out IF NOT EXISTS LINK Customer (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 25.9 ms
+     {"operation": "create property", "className": "OWNS", "propertyName": "out"}
+
+[123] CREATE PROPERTY OWNS.in IF NOT EXISTS LINK Account (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 15.5 ms
+     {"operation": "create property", "className": "OWNS", "propertyName": "in"}
+
+[124] CREATE PROPERTY INITIATED.out IF NOT EXISTS LINK Account (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 14.7 ms
+     {"operation": "create property", "className": "INITIATED", "propertyName": "out"}
+
+[125] CREATE PROPERTY INITIATED.in IF NOT EXISTS LINK Transaction (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 16.1 ms
+     {"operation": "create property", "className": "INITIATED", "propertyName": "in"}
+
+[126] CREATE PROPERTY RECEIVED_BY.out IF NOT EXISTS LINK Transaction (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 15.9 ms
+     {"operation": "create property", "className": "RECEIVED_BY", "propertyName": "out"}
+
+[127] CREATE PROPERTY RECEIVED_BY.in IF NOT EXISTS LINK GraphEntity (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 15.5 ms
+     {"operation": "create property", "className": "RECEIVED_BY", "propertyName": "in"}
+
+[128] CREATE PROPERTY TRANSFERS_TO.out IF NOT EXISTS LINK Account (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 14.7 ms
+     {"operation": "create property", "className": "TRANSFERS_TO", "propertyName": "out"}
+
+[129] CREATE PROPERTY TRANSFERS_TO.in IF NOT EXISTS LINK Account (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 15.5 ms
+     {"operation": "create property", "className": "TRANSFERS_TO", "propertyName": "in"}
+
+[130] CREATE PROPERTY PAYS.out IF NOT EXISTS LINK Account (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 2.8 ms
+     {"operation": "create property", "className": "PAYS", "propertyName": "out"}
+
+[131] CREATE PROPERTY PAYS.in IF NOT EXISTS LINK Merchant (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 12.5 ms
+     {"operation": "create property", "className": "PAYS", "propertyName": "in"}
+
+[132] CREATE PROPERTY USES_DEVICE.out IF NOT EXISTS LINK Customer (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 16.5 ms
+     {"operation": "create property", "className": "USES_DEVICE", "propertyName": "out"}
+
+[133] CREATE PROPERTY USES_DEVICE.in IF NOT EXISTS LINK Device (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 14.4 ms
+     {"operation": "create property", "className": "USES_DEVICE", "propertyName": "in"}
+
+[134] CREATE PROPERTY ACCESSED_FROM.out IF NOT EXISTS LINK Customer (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 15.1 ms
+     {"operation": "create property", "className": "ACCESSED_FROM", "propertyName": "out"}
+
+[135] CREATE PROPERTY ACCESSED_FROM.in IF NOT EXISTS LINK IPAddress (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 15.1 ms
+     {"operation": "create property", "className": "ACCESSED_FROM", "propertyName": "in"}
+
+[136] CREATE PROPERTY LOCATED_AT.out IF NOT EXISTS LINK Device (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 16.3 ms
+     {"operation": "create property", "className": "LOCATED_AT", "propertyName": "out"}
+
+[137] CREATE PROPERTY LOCATED_AT.in IF NOT EXISTS LINK IPAddress (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 15.0 ms
+     {"operation": "create property", "className": "LOCATED_AT", "propertyName": "in"}
+
+[138] CREATE PROPERTY ASSOCIATED_WITH.out IF NOT EXISTS LINK Customer (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 15.3 ms
+     {"operation": "create property", "className": "ASSOCIATED_WITH", "propertyName": "out"}
+
+[139] CREATE PROPERTY ASSOCIATED_WITH.in IF NOT EXISTS LINK Customer (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 15.7 ms
+     {"operation": "create property", "className": "ASSOCIATED_WITH", "propertyName": "in"}
+
+[140] CREATE PROPERTY GENERATED_ALERT.out IF NOT EXISTS LINK GraphEntity (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 14.4 ms
+     {"operation": "create property", "className": "GENERATED_ALERT", "propertyName": "out"}
+
+[141] CREATE PROPERTY GENERATED_ALERT.in IF NOT EXISTS LINK Alert (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 15.9 ms
+     {"operation": "create property", "className": "GENERATED_ALERT", "propertyName": "in"}
+
+[142] CREATE PROPERTY INVESTIGATED_IN.out IF NOT EXISTS LINK Alert (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 15.1 ms
+     {"operation": "create property", "className": "INVESTIGATED_IN", "propertyName": "out"}
+
+[143] CREATE PROPERTY INVESTIGATED_IN.in IF NOT EXISTS LINK Investigation (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 15.7 ms
+     {"operation": "create property", "className": "INVESTIGATED_IN", "propertyName": "in"}
+
+[144] CREATE PROPERTY ASSIGNED_TO.out IF NOT EXISTS LINK Investigation (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 3.1 ms
+     {"operation": "create property", "className": "ASSIGNED_TO", "propertyName": "out"}
+
+[145] CREATE PROPERTY ASSIGNED_TO.in IF NOT EXISTS LINK Investigator (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 2.6 ms
+     {"operation": "create property", "className": "ASSIGNED_TO", "propertyName": "in"}
+
+[146] CREATE PROPERTY CONTAINS_EVIDENCE.out IF NOT EXISTS LINK Investigation (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 2.5 ms
+     {"operation": "create property", "className": "CONTAINS_EVIDENCE", "propertyName": "out"}
+
+[147] CREATE PROPERTY CONTAINS_EVIDENCE.in IF NOT EXISTS LINK Evidence (MANDATORY TRUE, NOTNULL TRUE)
+  -> OK, 1 row(s), 2.5 ms
+     {"operation": "create property", "className": "CONTAINS_EVIDENCE", "propertyName": "in"}
+
+## Edge measures
+[148] CREATE PROPERTY TRANSFERS_TO.transferCount IF NOT EXISTS INTEGER (MANDATORY TRUE, NOTNULL TRUE, MIN 1)
+  -> OK, 1 row(s), 2.6 ms
+     {"operation": "create property", "className": "TRANSFERS_TO", "propertyName": "transferCount"}
+
+[149] CREATE PROPERTY TRANSFERS_TO.totalAmount IF NOT EXISTS DECIMAL (MANDATORY TRUE, NOTNULL TRUE, MIN 0)
+  -> OK, 1 row(s), 2.6 ms
+     {"operation": "create property", "className": "TRANSFERS_TO", "propertyName": "totalAmount"}
+
+[150] CREATE PROPERTY TRANSFERS_TO.firstTransferAt IF NOT EXISTS DATETIME
+  -> OK, 1 row(s), 2.7 ms
+     {"operation": "create property", "className": "TRANSFERS_TO", "propertyName": "firstTransferAt"}
+
+[151] CREATE PROPERTY TRANSFERS_TO.lastTransferAt IF NOT EXISTS DATETIME
+  -> OK, 1 row(s), 2.9 ms
+     {"operation": "create property", "className": "TRANSFERS_TO", "propertyName": "lastTransferAt"}
+
+[152] CREATE PROPERTY PAYS.paymentCount IF NOT EXISTS INTEGER (MANDATORY TRUE, NOTNULL TRUE, MIN 1)
+  -> OK, 1 row(s), 24.9 ms
+     {"operation": "create property", "className": "PAYS", "propertyName": "paymentCount"}
+
+[153] CREATE PROPERTY PAYS.totalAmount IF NOT EXISTS DECIMAL (MANDATORY TRUE, NOTNULL TRUE, MIN 0)
+  -> OK, 1 row(s), 15.6 ms
+     {"operation": "create property", "className": "PAYS", "propertyName": "totalAmount"}
+
+[154] CREATE PROPERTY PAYS.firstPaymentAt IF NOT EXISTS DATETIME
+  -> OK, 1 row(s), 16.2 ms
+     {"operation": "create property", "className": "PAYS", "propertyName": "firstPaymentAt"}
+
+[155] CREATE PROPERTY PAYS.lastPaymentAt IF NOT EXISTS DATETIME
+  -> OK, 1 row(s), 15.4 ms
+     {"operation": "create property", "className": "PAYS", "propertyName": "lastPaymentAt"}
+
+[156] CREATE PROPERTY USES_DEVICE.firstUsedAt IF NOT EXISTS DATETIME
+  -> OK, 1 row(s), 2.4 ms
+     {"operation": "create property", "className": "USES_DEVICE", "propertyName": "firstUsedAt"}
+
+[157] CREATE PROPERTY USES_DEVICE.lastUsedAt IF NOT EXISTS DATETIME
+  -> OK, 1 row(s), 2.5 ms
+     {"operation": "create property", "className": "USES_DEVICE", "propertyName": "lastUsedAt"}
+
+[158] CREATE PROPERTY ACCESSED_FROM.firstAccessAt IF NOT EXISTS DATETIME
+  -> OK, 1 row(s), 3.0 ms
+     {"operation": "create property", "className": "ACCESSED_FROM", "propertyName": "firstAccessAt"}
+
+[159] CREATE PROPERTY ACCESSED_FROM.lastAccessAt IF NOT EXISTS DATETIME
+  -> OK, 1 row(s), 2.7 ms
+     {"operation": "create property", "className": "ACCESSED_FROM", "propertyName": "lastAccessAt"}
+
+## ALTER PROPERTY and DROP PROPERTY on a temporary property
+[160] CREATE PROPERTY Customer.temporaryFlag IF NOT EXISTS STRING
+  -> OK, 1 row(s), 52.2 ms
+     {"operation": "create property", "className": "Customer", "propertyName": "temporaryFlag"}
+
+[161] ALTER PROPERTY Customer.temporaryFlag MAX 10
+  -> OK, 1 row(s), 19.5 ms
+     {"class": "Customer", "property": "temporaryFlag", "operation": "alter property", "attribute": "MAX", "oldValue": null, "newValue": "10"}
+
+[162] ALTER PROPERTY Customer.temporaryFlag NAME temporaryFlagRenamed
+  -> OK, 1 row(s), 13.2 ms
+     {"class": "Customer", "property": "temporaryFlag", "operation": "alter property", "attribute": "NAME", "oldValue": "temporaryFlag", "newValue": "temporaryFlagRenamed"}
+
+[163] DROP PROPERTY Customer.temporaryFlagRenamed
+  -> OK, 1 row(s), 18.9 ms
+     {"operation": "drop property", "className": "Customer", "propertyname": "temporaryFlagRenamed"}
+
+## Resulting definition of Transaction
+[164] SELECT name, type, mandatory, notNull, readonly, min, max, regexp FROM (SELECT expand(properties) FROM (SELECT expand(classes) FROM metadata:schema) WHERE name = 'Transaction') ORDER BY name
+  -> OK, 11 row(s), 26.8 ms
+     {"name": "amount", "type": 21, "mandatory": true, "notNull": true, "readonly": false, "min": "0", "max": null, "regexp": null}
+     {"name": "channel", "type": 7, "mandatory": true, "notNull": true, "readonly": false, "min": null, "max": null, "regexp": "MOBILE|WEB|BRANCH|ATM|POS"}
+     {"name": "currency", "type": 7, "mandatory": true, "notNull": true, "readonly": false, "min": "3", "max": "3", "regexp": null}
+     {"name": "description", "type": 7, "mandatory": false, "notNull": false, "readonly": false, "min": null, "max": null, "regexp": null}
+     {"name": "metadata", "type": 12, "mandatory": false, "notNull": false, "readonly": false, "min": null, "max": null, "regexp": null}
+     {"name": "riskCategory", "type": 7, "mandatory": false, "notNull": false, "readonly": false, "min": null, "max": null, "regexp": "LOW|MEDIUM|HIGH|CRITICAL"}
+     {"name": "riskScore", "type": 1, "mandatory": false, "notNull": false, "readonly": false, "min": "0", "max": "100", "regexp": null}
+     {"name": "timestamp", "type": 6, "mandatory": true, "notNull": true, "readonly": false, "min": null, "max": null, "regexp": null}
+     {"name": "transactionId", "type": 7, "mandatory": true, "notNull": true, "readonly": true, "min": null, "max": null, "regexp": null}
+     {"name": "transactionStatus", "type": 7, "mandatory": true, "notNull": true, "readonly": false, "min": null, "max": null, "regexp": "PENDING|COMPLETED|FAILED|REVERSED"}
+     {"name": "transactionType", "type": 7, "mandatory": true, "notNull": true, "readonly": false, "min": null, "max": null, "regexp": "TRANSFER|PAYMENT|DEPOSIT|WITHDRAWAL"}
+
+===== 03_property_definitions.sql: PASSED

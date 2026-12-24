@@ -1,0 +1,160 @@
+===== 02_schema_creation.sql
+
+## Abstract base classes
+[1] CREATE CLASS GraphEntity IF NOT EXISTS EXTENDS V ABSTRACT
+  -> OK, 0 row(s), 12.1 ms
+
+[2] CREATE CLASS Relationship IF NOT EXISTS EXTENDS E ABSTRACT
+  -> OK, 0 row(s), 16.0 ms
+
+## Vertex classes: financial network
+[3] CREATE CLASS Customer IF NOT EXISTS EXTENDS GraphEntity
+  -> OK, 0 row(s), 14.6 ms
+
+[4] CREATE CLASS Account IF NOT EXISTS EXTENDS GraphEntity
+  -> OK, 0 row(s), 15.3 ms
+
+[5] CREATE CLASS Transaction IF NOT EXISTS EXTENDS GraphEntity
+  -> OK, 0 row(s), 15.4 ms
+
+[6] CREATE CLASS Merchant IF NOT EXISTS EXTENDS GraphEntity
+  -> OK, 0 row(s), 16.3 ms
+
+[7] CREATE CLASS Device IF NOT EXISTS EXTENDS GraphEntity
+  -> OK, 0 row(s), 15.3 ms
+
+[8] CREATE CLASS IPAddress IF NOT EXISTS EXTENDS GraphEntity
+  -> OK, 0 row(s), 16.5 ms
+
+## Vertex classes: investigation workflow
+[9] CREATE CLASS Alert IF NOT EXISTS EXTENDS GraphEntity
+  -> OK, 0 row(s), 15.2 ms
+
+[10] CREATE CLASS Investigation IF NOT EXISTS EXTENDS GraphEntity
+  -> OK, 0 row(s), 15.6 ms
+
+[11] CREATE CLASS Investigator IF NOT EXISTS EXTENDS GraphEntity
+  -> OK, 0 row(s), 16.2 ms
+
+[12] CREATE CLASS Evidence IF NOT EXISTS EXTENDS GraphEntity
+  -> OK, 0 row(s), 14.8 ms
+
+## Edge classes: ownership and money flow
+[13] CREATE CLASS OWNS IF NOT EXISTS EXTENDS Relationship
+  -> OK, 0 row(s), 14.8 ms
+
+[14] CREATE CLASS INITIATED IF NOT EXISTS EXTENDS Relationship
+  -> OK, 0 row(s), 2.5 ms
+
+[15] CREATE CLASS RECEIVED_BY IF NOT EXISTS EXTENDS Relationship
+  -> OK, 0 row(s), 13.1 ms
+
+[16] CREATE CLASS TRANSFERS_TO IF NOT EXISTS EXTENDS Relationship
+  -> OK, 0 row(s), 14.8 ms
+
+[17] CREATE CLASS PAYS IF NOT EXISTS EXTENDS Relationship
+  -> OK, 0 row(s), 15.4 ms
+
+## Edge classes: access and association
+[18] CREATE CLASS USES_DEVICE IF NOT EXISTS EXTENDS Relationship
+  -> OK, 0 row(s), 15.3 ms
+
+[19] CREATE CLASS ACCESSED_FROM IF NOT EXISTS EXTENDS Relationship
+  -> OK, 0 row(s), 2.2 ms
+
+[20] CREATE CLASS LOCATED_AT IF NOT EXISTS EXTENDS Relationship
+  -> OK, 0 row(s), 2.2 ms
+
+[21] CREATE CLASS ASSOCIATED_WITH IF NOT EXISTS EXTENDS Relationship
+  -> OK, 0 row(s), 27.4 ms
+
+## Edge classes: investigation workflow
+[22] CREATE CLASS GENERATED_ALERT IF NOT EXISTS EXTENDS Relationship
+  -> OK, 0 row(s), 15.7 ms
+
+[23] CREATE CLASS INVESTIGATED_IN IF NOT EXISTS EXTENDS Relationship
+  -> OK, 0 row(s), 14.9 ms
+
+[24] CREATE CLASS ASSIGNED_TO IF NOT EXISTS EXTENDS Relationship
+  -> OK, 0 row(s), 14.9 ms
+
+[25] CREATE CLASS CONTAINS_EVIDENCE IF NOT EXISTS EXTENDS Relationship
+  -> OK, 0 row(s), 15.4 ms
+
+## Document classes
+[26] CREATE CLASS ApplicationUser IF NOT EXISTS
+  -> OK, 0 row(s), 16.1 ms
+
+[27] CREATE CLASS UserSession IF NOT EXISTS
+  -> OK, 0 row(s), 14.9 ms
+
+[28] CREATE CLASS AuditEvent IF NOT EXISTS
+  -> OK, 0 row(s), 15.6 ms
+
+[29] CREATE CLASS RiskAssessment IF NOT EXISTS
+  -> OK, 0 row(s), 15.2 ms
+
+[30] CREATE CLASS RiskRule IF NOT EXISTS
+  -> OK, 0 row(s), 2.6 ms
+
+[31] CREATE CLASS BenchmarkRun IF NOT EXISTS
+  -> OK, 1 row(s), 440.6 ms
+     {"operation": "create class", "className": "BenchmarkRun"}
+
+## ALTER CLASS and DROP CLASS on a scratch class
+[32] DROP CLASS SchemaDemo IF EXISTS UNSAFE
+  -> OK, 0 row(s), 23.0 ms
+
+[33] DROP CLASS SchemaDemoRenamed IF EXISTS UNSAFE
+  -> OK, 0 row(s), 15.6 ms
+
+[34] CREATE CLASS SchemaDemo EXTENDS GraphEntity
+  -> OK, 1 row(s), 457.9 ms
+     {"operation": "create class", "className": "SchemaDemo"}
+
+[35] ALTER CLASS SchemaDemo NAME SchemaDemoRenamed
+  -> OK, 0 row(s), 67.2 ms
+
+[36] ALTER CLASS SchemaDemoRenamed CUSTOM purpose = 'ALTER CLASS demonstration'
+  -> OK, 0 row(s), 29.6 ms
+
+[37] DROP CLASS SchemaDemoRenamed
+  -> OK, 1 row(s), 248.6 ms
+     {"operation": "drop class", "className": "SchemaDemoRenamed"}
+
+## An abstract class refuses records
+[38] CREATE VERTEX GraphEntity SET note = 'must fail'
+  -> OK, rejected as expected: HTTP 500: com.orientechnologies.orient.core.exception.OSchemaException: Document belongs to abstract class GraphEntity and cannot be saved	DB name="graphsentinel"
+
+## Vertex classes in the schema
+[39] SELECT name, superClass FROM (SELECT expand(classes) FROM metadata:schema) WHERE superClass = 'GraphEntity' ORDER BY name
+  -> OK, 10 row(s), 6.5 ms
+     {"name": "Account", "superClass": "GraphEntity"}
+     {"name": "Alert", "superClass": "GraphEntity"}
+     {"name": "Customer", "superClass": "GraphEntity"}
+     {"name": "Device", "superClass": "GraphEntity"}
+     {"name": "Evidence", "superClass": "GraphEntity"}
+     {"name": "Investigation", "superClass": "GraphEntity"}
+     {"name": "Investigator", "superClass": "GraphEntity"}
+     {"name": "IPAddress", "superClass": "GraphEntity"}
+     {"name": "Merchant", "superClass": "GraphEntity"}
+     {"name": "Transaction", "superClass": "GraphEntity"}
+
+## Edge classes in the schema
+[40] SELECT name, superClass FROM (SELECT expand(classes) FROM metadata:schema) WHERE superClass = 'Relationship' ORDER BY name
+  -> OK, 13 row(s), 26.4 ms
+     {"name": "ACCESSED_FROM", "superClass": "Relationship"}
+     {"name": "ASSIGNED_TO", "superClass": "Relationship"}
+     {"name": "ASSOCIATED_WITH", "superClass": "Relationship"}
+     {"name": "CONTAINS_EVIDENCE", "superClass": "Relationship"}
+     {"name": "GENERATED_ALERT", "superClass": "Relationship"}
+     {"name": "INITIATED", "superClass": "Relationship"}
+     {"name": "INVESTIGATED_IN", "superClass": "Relationship"}
+     {"name": "LOCATED_AT", "superClass": "Relationship"}
+     {"name": "OWNS", "superClass": "Relationship"}
+     {"name": "PAYS", "superClass": "Relationship"}
+     {"name": "RECEIVED_BY", "superClass": "Relationship"}
+     {"name": "TRANSFERS_TO", "superClass": "Relationship"}
+     ... 1 more
+
+===== 02_schema_creation.sql: PASSED

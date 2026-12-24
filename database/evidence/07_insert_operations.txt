@@ -1,0 +1,67 @@
+===== 07_insert_operations.sql
+
+## Remove earlier copies
+[1] DELETE FROM RiskAssessment WHERE assessmentId LIKE 'DEMO-%'
+  -> OK, 1 row(s), 6.2 ms
+     {"count": 0}
+
+[2] DELETE FROM AuditEvent WHERE eventId LIKE 'DEMO-%'
+  -> OK, 1 row(s), 4.5 ms
+     {"count": 0}
+
+[3] DELETE VERTEX Merchant WHERE merchantId IN ['DEMO-M2', 'DEMO-M3', 'DEMO-M4']
+  -> OK, 1 row(s), 4.2 ms
+     {"count": 0}
+
+## Insert several records with one statement
+[4] INSERT INTO Merchant (merchantId, merchantName, category, country, riskCategory, status) VALUES ('DEMO-M2', 'Demo Electronics', 'ELECTRONICS', 'US', 'MEDIUM', 'ACTIVE'), ('DEMO-M3', 'Demo Exchange', 'MONEY_SERVICE', 'NL', 'HIGH', 'ACTIVE')
+  -> OK, 2 row(s), 7.4 ms
+     {"@rid": "#51:0", "@class": "Merchant", "merchantId": "DEMO-M2", "merchantName": "Demo Electronics", "category": "ELECTRONICS", "country": "US", "riskCategory": "MEDIUM", "status": "ACTIVE"}
+     {"@rid": "#52:0", "@class": "Merchant", "merchantId": "DEMO-M3", "merchantName": "Demo Exchange", "category": "MONEY_SERVICE", "country": "NL", "riskCategory": "HIGH", "status": "ACTIVE"}
+
+## Insert from JSON and return the new key
+[5] INSERT INTO Merchant CONTENT {"merchantId": "DEMO-M4", "merchantName": "Demo Travel", "category": "TRAVEL", "country": "GB", "riskCategory": "LOW", "status": "ACTIVE"} RETURN merchantId
+  -> OK, 1 row(s), 9.4 ms
+     {"merchantId": "DEMO-M4"}
+
+## Audit events with different shapes in one class
+[6] INSERT INTO AuditEvent SET eventId = 'DEMO-EV1', eventType = 'LOGIN', actor = 'ivy.demo@example.com', occurredAt = '2024-03-10 15:55:00', details = {'ip': '198.51.100.20', 'success': true}
+  -> OK, 1 row(s), 6.5 ms
+     {"@rid": "#218:0", "@class": "AuditEvent", "eventId": "DEMO-EV1", "eventType": "LOGIN", "actor": "ivy.demo@example.com", "occurredAt": "2024-03-10 15:55:00", "details": {"ip": "198.51.100.20", "success": true}}
+
+[7] INSERT INTO AuditEvent SET eventId = 'DEMO-EV2', eventType = 'CASE_STATUS_CHANGED', actor = 'ivy.demo@example.com', occurredAt = '2024-03-10 16:30:00', details = {'caseId': 'DEMO-CASE1', 'from': 'OPEN', 'to': 'UNDER_REVIEW', 'reason': 'Evidence received'}
+  -> OK, 1 row(s), 6.3 ms
+     {"@rid": "#219:0", "@class": "AuditEvent", "eventId": "DEMO-EV2", "eventType": "CASE_STATUS_CHANGED", "actor": "ivy.demo@example.com", "occurredAt": "2024-03-10 16:30:00", "details": {"caseId": "DEMO-CASE1", "from": "OPEN", "to": "UNDER_REVIEW", "reason": "Evidence received"}}
+
+## A risk assessment: a document that links into the graph and embeds its reasons
+[8] INSERT INTO RiskAssessment SET assessmentId = 'DEMO-RA1', subject = (SELECT FROM Account WHERE accountId = 'DEMO-A1'), score = 88, category = 'CRITICAL', assessedAt = '2024-03-10 15:00:00', indicators = [{'rule': 'R10', 'name': 'Circular transfers', 'points': 40}, {'rule': 'R01', 'name': 'Shared device', 'points': 25}, {'rule': 'R05', 'name': 'Rapid sequence', 'points': 23}]
+  -> OK, 1 row(s), 6.4 ms
+     {"@rid": "#226:0", "@class": "RiskAssessment", "assessmentId": "DEMO-RA1", "subject": "#34:0", "score": 88, "category": "CRITICAL", "assessedAt": "2024-03-10 15:00:00", "indicators": [{"rule": "R10", "name": "Circular transfers", "points": 40}, {"rule": "R01", "name": "Shared device", "points": 25}, {"rule": "R05", "name": "Rapid sequence", "points": 23}]}
+
+## Read through the link and into the embedded list
+[9] SELECT assessmentId, subject.accountId AS account, subject.in('OWNS').fullName AS owner, score, indicators.name AS reasons FROM RiskAssessment WHERE assessmentId = 'DEMO-RA1'
+  -> OK, 1 row(s), 6.1 ms
+     {"assessmentId": "DEMO-RA1", "account": "DEMO-A1", "owner": ["Ana Demo"], "score": 88, "reasons": ["Circular transfers", "Shared device", "Rapid sequence"]}
+
+## Filter on a key inside a flexible document
+[10] SELECT eventId, actor, details.reason AS reason FROM AuditEvent WHERE details.caseId = 'DEMO-CASE1'
+  -> OK, 1 row(s), 5.8 ms
+     {"eventId": "DEMO-EV2", "actor": "ivy.demo@example.com", "reason": "Evidence received"}
+
+## Rejected: value outside the allowed set
+[11] INSERT INTO Merchant SET merchantId = 'DEMO-BAD', merchantName = 'Bad', category = 'X', country = 'US', riskCategory = 'EXTREME', status = 'ACTIVE'
+  -> OK, rejected as expected: HTTP 500: com.orientechnologies.orient.core.exception.OValidationException: The field 'Merchant.riskCategory' does not match the regular expression 'LOW|MEDIUM|HIGH|CRITICAL'. Field value is: EXTREME, record: Merchant{merchantId:DEMO-BAD,merchantName:Bad,category:X,country:US,riskCategory:EXTREME,st
+
+## Rejected: mandatory property missing
+[12] INSERT INTO Merchant SET merchantId = 'DEMO-BAD'
+  -> OK, rejected as expected: HTTP 500: com.orientechnologies.orient.core.exception.OValidationException: The field 'Merchant.country' is mandatory, but not found on record: Merchant{merchantId:DEMO-BAD}	DB name="graphsentinel"	Error Code="4"
+
+## Rejected: negative amount
+[13] INSERT INTO Transaction SET transactionId = 'DEMO-BAD', amount = -5, currency = 'USD', transactionType = 'TRANSFER', transactionStatus = 'PENDING', timestamp = '2024-03-10 14:05:00', channel = 'WEB'
+  -> OK, rejected as expected: HTTP 500: com.orientechnologies.orient.core.exception.OValidationException: The field 'Transaction.amount' is less than 0	DB name="graphsentinel"	Error Code="4"
+
+## Rejected: audit events are append-only
+[14] UPDATE AuditEvent SET actor = 'someone.else@example.com' WHERE eventId = 'DEMO-EV1'
+  -> OK, rejected as expected: HTTP 500: com.orientechnologies.orient.core.exception.OValidationException: The field 'AuditEvent.actor' is immutable and cannot be altered. Field value is: someone.else@example.com	DB name="graphsentinel"	Error Code="4"
+
+===== 07_insert_operations.sql: PASSED

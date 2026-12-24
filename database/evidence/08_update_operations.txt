@@ -1,0 +1,103 @@
+===== 08_update_operations.sql
+
+## Update one field and see old and new state
+[1] UPDATE Customer SET accountStatus = 'SUSPENDED', updatedAt = sysdate() RETURN AFTER @this.accountStatus AS status WHERE customerId = 'DEMO-C4'
+  -> OK, 1 row(s), 2.8 ms
+     {"status": "SUSPENDED"}
+
+[2] UPDATE Customer SET accountStatus = 'ACTIVE' WHERE customerId = 'DEMO-C4'
+  -> OK, 1 row(s), 2.9 ms
+     {"count": 1}
+
+## Update from the current value
+[3] UPDATE Account SET currentBalance = currentBalance + 50.50 RETURN AFTER @this.currentBalance AS balance WHERE accountId = 'DEMO-A4'
+  -> OK, 1 row(s), 3.2 ms
+     {"balance": 8250.5}
+
+[4] UPDATE Account SET currentBalance = currentBalance - 50.50 RETURN AFTER @this.currentBalance AS balance WHERE accountId = 'DEMO-A4'
+  -> OK, 1 row(s), 16.9 ms
+     {"balance": 8200.0}
+
+## Add a key to a flexible document, then remove it
+[5] UPDATE Transaction SET metadata.reviewedBy = 'ivy.demo@example.com' WHERE transactionId = 'DEMO-T1'
+  -> OK, 1 row(s), 3.2 ms
+     {"count": 1}
+
+[6] SELECT metadata FROM Transaction WHERE transactionId = 'DEMO-T1' AND metadata.reviewedBy IS NOT NULL
+  -> OK, 1 row(s), 3.9 ms
+     {"metadata": {"geo": {"lon": 4.89, "lat": 52.37}, "appVersion": "5.2.1", "reviewedBy": "ivy.demo@example.com"}}
+
+[7] UPDATE Transaction REMOVE metadata.reviewedBy WHERE transactionId = 'DEMO-T1'
+  -> OK, 1 row(s), 12.0 ms
+     {"count": 1}
+
+[8] SELECT FROM Transaction WHERE transactionId = 'DEMO-T1' AND metadata.reviewedBy IS NOT NULL
+  -> OK, 0 row(s), 16.8 ms
+
+## MERGE a document into a record
+[9] UPDATE Investigation MERGE {"priority": "CRITICAL", "resolution": "Pending"} WHERE caseId = 'DEMO-CASE1'
+  -> OK, 1 row(s), 2.6 ms
+     {"count": 1}
+
+[10] SELECT caseId, title, priority, resolution FROM Investigation WHERE caseId = 'DEMO-CASE1' AND priority = 'CRITICAL'
+  -> OK, 1 row(s), 3.1 ms
+     {"caseId": "DEMO-CASE1", "title": "Circular transfers between linked customers", "priority": "CRITICAL", "resolution": "Pending"}
+
+[11] UPDATE Investigation SET priority = 'HIGH' REMOVE resolution WHERE caseId = 'DEMO-CASE1'
+  -> OK, 1 row(s), 3.1 ms
+     {"count": 1}
+
+## UPSERT: update if the key exists, insert if not
+[12] DELETE VERTEX Merchant WHERE merchantId = 'DEMO-M9'
+  -> OK, 1 row(s), 2.9 ms
+     {"count": 0}
+
+[13] UPDATE Merchant SET merchantId = 'DEMO-M9', merchantName = 'Demo Kiosk', category = 'GROCERY', country = 'US', riskCategory = 'LOW', status = 'ACTIVE' UPSERT WHERE merchantId = 'DEMO-M9'
+  -> OK, 1 row(s), 3.8 ms
+     {"count": 1}
+
+[14] UPDATE Merchant SET merchantId = 'DEMO-M9', merchantName = 'Demo Kiosk Renamed', category = 'GROCERY', country = 'US', riskCategory = 'LOW', status = 'ACTIVE' UPSERT WHERE merchantId = 'DEMO-M9'
+  -> OK, 1 row(s), 3.1 ms
+     {"count": 1}
+
+[15] SELECT merchantId, merchantName FROM Merchant WHERE merchantId = 'DEMO-M9'
+  -> OK, 1 row(s), 2.9 ms
+     {"merchantId": "DEMO-M9", "merchantName": "Demo Kiosk Renamed"}
+
+[16] DELETE VERTEX Merchant WHERE merchantId = 'DEMO-M9'
+  -> OK, 1 row(s), 2.5 ms
+     {"count": 1}
+
+## Update a relationship
+[17] UPDATE EDGE ASSOCIATED_WITH SET confidence = 0.95, notes = 'Confirmed by access log' WHERE out.customerId = 'DEMO-C1'
+  -> OK, 1 row(s), 23.0 ms
+     {"count": 1}
+
+[18] SELECT out.fullName AS a, in.fullName AS b, confidence, notes FROM ASSOCIATED_WITH WHERE out.customerId = 'DEMO-C1' AND confidence > 0.9
+  -> OK, 1 row(s), 3.4 ms
+     {"a": "Ana Demo", "b": "Ben Demo", "confidence": 0.95, "notes": "Confirmed by access log"}
+
+[19] UPDATE EDGE ASSOCIATED_WITH SET confidence = 0.85, notes = 'Same device and proxy address' WHERE out.customerId = 'DEMO-C1'
+  -> OK, 1 row(s), 2.4 ms
+     {"count": 1}
+
+## Update through the graph
+[20] UPDATE (SELECT expand(in('USES_DEVICE').out('OWNS')) FROM Device WHERE deviceId = 'DEMO-D1') SET accountStatus = 'FROZEN'
+  -> OK, 1 row(s), 2.7 ms
+     {"count": 3}
+
+[21] SELECT accountId, accountStatus FROM Account WHERE accountId LIKE 'DEMO-%' AND accountStatus = 'FROZEN' ORDER BY accountId
+  -> OK, 3 row(s), 23.3 ms
+     {"accountId": "DEMO-A1", "accountStatus": "FROZEN"}
+     {"accountId": "DEMO-A2", "accountStatus": "FROZEN"}
+     {"accountId": "DEMO-A3", "accountStatus": "FROZEN"}
+
+[22] UPDATE Account SET accountStatus = 'ACTIVE' WHERE accountId LIKE 'DEMO-%'
+  -> OK, 1 row(s), 10.7 ms
+     {"count": 4}
+
+## Rejected: a business key never changes
+[23] UPDATE Customer SET customerId = 'DEMO-C99' WHERE customerId = 'DEMO-C4'
+  -> OK, rejected as expected: HTTP 500: com.orientechnologies.orient.core.exception.OValidationException: The field 'Customer.customerId' is immutable and cannot be altered. Field value is: DEMO-C99	DB name="graphsentinel"	Error Code="4"
+
+===== 08_update_operations.sql: PASSED

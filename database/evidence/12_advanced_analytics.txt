@@ -1,0 +1,153 @@
+===== 12_advanced_analytics.sql
+
+## Transactions per day
+[1] SELECT day, count(*) AS transactions, sum(amount) AS volume FROM (SELECT timestamp.format('yyyy-MM-dd') AS day, amount FROM Transaction WHERE transactionStatus = 'COMPLETED') GROUP BY day ORDER BY day DESC LIMIT 7
+  -> OK, 7 row(s), 105.4 ms
+     {"day": "2026-11-30", "transactions": 48, "volume": 10900.71}
+     {"day": "2026-11-29", "transactions": 42, "volume": 11351.97}
+     {"day": "2026-11-28", "transactions": 44, "volume": 7030.13}
+     {"day": "2026-11-27", "transactions": 71, "volume": 12392.57}
+     {"day": "2026-11-26", "transactions": 55, "volume": 66390.54}
+     {"day": "2026-11-25", "transactions": 65, "volume": 39297.87}
+     {"day": "2026-11-24", "transactions": 41, "volume": 8327.28}
+
+## Volume by month and channel
+[2] SELECT month, channel, count(*) AS transactions, sum(amount) AS volume FROM (SELECT timestamp.format('yyyy-MM') AS month, channel, amount FROM Transaction WHERE transactionStatus = 'COMPLETED') GROUP BY month, channel ORDER BY month DESC, volume DESC LIMIT 10
+  -> OK, 10 row(s), 125.4 ms
+     {"month": "2026-11", "channel": "BRANCH", "transactions": 93, "volume": 253591.07}
+     {"month": "2026-11", "channel": "WEB", "transactions": 538, "volume": 218800.5}
+     {"month": "2026-11", "channel": "MOBILE", "transactions": 547, "volume": 92801.95}
+     {"month": "2026-11", "channel": "ATM", "transactions": 199, "volume": 55433.47}
+     {"month": "2026-11", "channel": "POS", "transactions": 285, "volume": 40694.11}
+     {"month": "2026-10", "channel": "WEB", "transactions": 621, "volume": 277524.68}
+     {"month": "2026-10", "channel": "BRANCH", "transactions": 107, "volume": 196854.13}
+     {"month": "2026-10", "channel": "MOBILE", "transactions": 521, "volume": 84027.52}
+     {"month": "2026-10", "channel": "ATM", "transactions": 226, "volume": 71593.5}
+     {"month": "2026-10", "channel": "POS", "transactions": 364, "volume": 48836.31}
+
+## Risk distribution of customers
+[3] SELECT riskLevel, count(*) AS customers, avg(riskScore) AS averageScore FROM Customer GROUP BY riskLevel ORDER BY averageScore DESC
+  -> OK, 4 row(s), 26.6 ms
+     {"riskLevel": "CRITICAL", "customers": 27, "averageScore": 95}
+     {"riskLevel": "HIGH", "customers": 9, "averageScore": 70}
+     {"riskLevel": "MEDIUM", "customers": 130, "averageScore": 30}
+     {"riskLevel": "LOW", "customers": 1038, "averageScore": 2}
+
+## Accounts at the centre of the transfer network
+[4] SELECT accountId, in('OWNS')[0].fullName AS owner, both('TRANSFERS_TO').size() AS partners, in('TRANSFERS_TO').size() AS senders, out('TRANSFERS_TO').size() AS receivers FROM Account ORDER BY partners DESC, accountId LIMIT 10
+  -> OK, 10 row(s), 52.7 ms
+     {"accountId": "A-01081", "owner": "Andre Tanaka", "partners": 12, "senders": 2, "receivers": 10}
+     {"accountId": "A-01114", "owner": "Lina Popov", "partners": 12, "senders": 3, "receivers": 9}
+     {"accountId": "A-00747", "owner": "Alina Pereira", "partners": 11, "senders": 1, "receivers": 10}
+     {"accountId": "A-00055", "owner": "Omar Meyer", "partners": 10, "senders": 0, "receivers": 10}
+     {"accountId": "A-00180", "owner": "Elena Rossi", "partners": 10, "senders": 0, "receivers": 10}
+     {"accountId": "A-00603", "owner": "Bilal Klein", "partners": 10, "senders": 0, "receivers": 10}
+     {"accountId": "A-00823", "owner": "Noah Bauer", "partners": 10, "senders": 1, "receivers": 9}
+     {"accountId": "A-00147", "owner": "Wendy Kaya", "partners": 9, "senders": 2, "receivers": 7}
+     {"accountId": "A-00254", "owner": "Lucas Berg", "partners": 9, "senders": 1, "receivers": 8}
+     {"accountId": "A-00646", "owner": "Adam Malik", "partners": 9, "senders": 0, "receivers": 9}
+
+## Devices used by several customers
+[5] SELECT deviceId, deviceType, in('USES_DEVICE').size() AS customers, in('USES_DEVICE').riskScore AS scores FROM Device WHERE in('USES_DEVICE').size() > 2 ORDER BY customers DESC, deviceId LIMIT 10
+  -> OK, 10 row(s), 10.6 ms
+     {"deviceId": "D-01420", "deviceType": "MOBILE", "customers": 6, "scores": [25, 25, 25, 25, 25, 25]}
+     {"deviceId": "D-01421", "deviceType": "MOBILE", "customers": 6, "scores": [25, 25, 25, 25, 25, 25]}
+     {"deviceId": "D-01411", "deviceType": "MOBILE", "customers": 4, "scores": [100, 100, 100, 100]}
+     {"deviceId": "D-01412", "deviceType": "MOBILE", "customers": 4, "scores": [100, 100, 100, 100]}
+     {"deviceId": "D-01413", "deviceType": "DESKTOP", "customers": 4, "scores": [100, 100, 100, 100]}
+     {"deviceId": "D-01414", "deviceType": "MOBILE", "customers": 4, "scores": [25, 25, 25, 25]}
+     {"deviceId": "D-01416", "deviceType": "DESKTOP", "customers": 4, "scores": [25, 25, 25, 25]}
+     {"deviceId": "D-01417", "deviceType": "DESKTOP", "customers": 4, "scores": [25, 25, 25, 25]}
+     {"deviceId": "D-01408", "deviceType": "MOBILE", "customers": 3, "scores": [95, 95, 95]}
+     {"deviceId": "D-01409", "deviceType": "MOBILE", "customers": 3, "scores": [95, 95, 95]}
+
+## Proxy addresses shared by several customers
+[6] SELECT ipAddress, country, in('ACCESSED_FROM').size() AS customers FROM IPAddress WHERE isProxy = true AND in('ACCESSED_FROM').size() > 2 ORDER BY customers DESC, ipAddress LIMIT 10
+  -> OK, 10 row(s), 7.1 ms
+     {"ipAddress": "198.18.4.179", "country": "GB", "customers": 6}
+     {"ipAddress": "198.18.4.183", "country": "GB", "customers": 6}
+     {"ipAddress": "198.18.4.175", "country": "GB", "customers": 4}
+     {"ipAddress": "198.18.4.176", "country": "US", "customers": 4}
+     {"ipAddress": "198.18.4.177", "country": "NL", "customers": 4}
+     {"ipAddress": "198.18.4.178", "country": "NL", "customers": 4}
+     {"ipAddress": "198.18.4.182", "country": "GB", "customers": 4}
+     {"ipAddress": "198.18.4.172", "country": "PK", "customers": 3}
+     {"ipAddress": "198.18.4.173", "country": "US", "customers": 3}
+     {"ipAddress": "198.18.4.174", "country": "CA", "customers": 3}
+
+## Customers sharing BOTH a device and a proxy
+[7] SELECT customerA, customerB, device, proxy FROM (MATCH {class: Customer, as: a} -USES_DEVICE-> {as: d} <-USES_DEVICE- {class: Customer, as: b} -ACCESSED_FROM-> {class: IPAddress, as: p, where: (isProxy = true)} <-ACCESSED_FROM- {as: a} RETURN a.customerId AS customerA, b.customerId AS customerB, d.deviceId AS device, p.ipAddress AS proxy) WHERE customerA < customerB ORDER BY device, customerA, customerB LIMIT 30
+  -> OK, 9 row(s), 8.7 ms
+     {"customerA": "C-00310", "customerB": "C-00684", "device": "D-01413", "proxy": "198.18.4.177"}
+     {"customerA": "C-00310", "customerB": "C-00969", "device": "D-01413", "proxy": "198.18.4.177"}
+     {"customerA": "C-00310", "customerB": "C-01184", "device": "D-01413", "proxy": "198.18.4.177"}
+     {"customerA": "C-00684", "customerB": "C-00969", "device": "D-01413", "proxy": "198.18.4.177"}
+     {"customerA": "C-00684", "customerB": "C-01184", "device": "D-01413", "proxy": "198.18.4.177"}
+     {"customerA": "C-00969", "customerB": "C-01184", "device": "D-01413", "proxy": "198.18.4.177"}
+     {"customerA": "DEMO-C1", "customerB": "DEMO-C2", "device": "DEMO-D1", "proxy": "203.0.113.10"}
+     {"customerA": "DEMO-C1", "customerB": "DEMO-C3", "device": "DEMO-D1", "proxy": "203.0.113.10"}
+     {"customerA": "DEMO-C2", "customerB": "DEMO-C3", "device": "DEMO-D1", "proxy": "203.0.113.10"}
+
+## How far does money travel from a flagged account?
+[8] SELECT hops, count(*) AS accounts FROM (SELECT $depth AS hops FROM (TRAVERSE out('TRANSFERS_TO') FROM (SELECT FROM Account ORDER BY riskScore DESC, accountId LIMIT 1) MAXDEPTH 4 STRATEGY BREADTH_FIRST)) GROUP BY hops ORDER BY hops
+  -> OK, 5 row(s), 13.7 ms
+     {"hops": 0, "accounts": 1}
+     {"hops": 1, "accounts": 2}
+     {"hops": 2, "accounts": 3}
+     {"hops": 3, "accounts": 7}
+     {"hops": 4, "accounts": 11}
+
+## Alerts per rule
+[9] SELECT alertType, severity, count(*) AS alerts, max(riskScore) AS highestScore FROM Alert GROUP BY alertType, severity ORDER BY alerts DESC
+  -> OK, 10 row(s), 4.0 ms
+     {"alertType": "Large transaction", "severity": "MEDIUM", "alerts": 40, "highestScore": 35}
+     {"alertType": "Transfer chain", "severity": "HIGH", "alerts": 21, "highestScore": 100}
+     {"alertType": "Circular transfers", "severity": "CRITICAL", "alerts": 16, "highestScore": 100}
+     {"alertType": "Rapid transfer sequence", "severity": "HIGH", "alerts": 15, "highestScore": 30}
+     {"alertType": "High transaction frequency", "severity": "MEDIUM", "alerts": 15, "highestScore": 15}
+     {"alertType": "Shared device", "severity": "HIGH", "alerts": 15, "highestScore": 100}
+     {"alertType": "Dormant account reactivated", "severity": "MEDIUM", "alerts": 13, "highestScore": 35}
+     {"alertType": "Shared proxy address", "severity": "HIGH", "alerts": 13, "highestScore": 100}
+     {"alertType": "Back-and-forth transfers", "severity": "MEDIUM", "alerts": 12, "highestScore": 15}
+     {"alertType": "CIRCULAR_TRANSFER", "severity": "CRITICAL", "alerts": 1, "highestScore": 88}
+
+## Workload per investigator
+[10] SELECT name, in('ASSIGNED_TO').size() AS cases, in('ASSIGNED_TO')[status = 'OPEN'].size() AS open, in('ASSIGNED_TO')[status = 'ESCALATED'].size() AS escalated FROM Investigator ORDER BY cases DESC, name
+  -> OK, 9 row(s), 27.8 ms
+     {"name": "Owen Fletcher", "cases": 10, "open": 1, "escalated": 3}
+     {"name": "Sana Iqbal", "cases": 9, "open": 2, "escalated": 1}
+     {"name": "Ivo Investigator", "cases": 8, "open": 1, "escalated": 1}
+     {"name": "Tomas Herrera", "cases": 8, "open": 2, "escalated": 0}
+     {"name": "Leila Rahimi", "cases": 7, "open": 4, "escalated": 0}
+     {"name": "Mara Lindqvist", "cases": 7, "open": 0, "escalated": 1}
+     {"name": "Piotr Zielinski", "cases": 6, "open": 4, "escalated": 1}
+     {"name": "Grace Adeyemi", "cases": 5, "open": 0, "escalated": 1}
+     {"name": "Ivy Demo", "cases": 1, "open": 1, "escalated": 0}
+
+## Plan and timing of a composite index
+[11] PROFILE SELECT FROM Transaction WHERE transactionStatus = 'FAILED' AND timestamp > '2026-11-01 00:00:00'
+  -> OK, 1 row(s), 3.8 ms
+     + FETCH FROM INDEX Transaction_status_time (177μs)
+       transactionStatus = 'FAILED' AND timestamp > '2026-11-01 00:00:00'
+     + EXTRACT VALUE FROM INDEX ENTRY (8μs)
+       filtering clusters [42,43,44,45,46,47,48,49]
+     + FILTER ITEMS BY CLASS (161μs) 
+       Transaction
+
+## The same question without a usable index
+[12] PROFILE SELECT FROM Transaction WHERE transactionStatus.toUpperCase() = 'FAILED' AND timestamp.asString() > '2026-11-01 00:00:00'
+  -> OK, 1 row(s), 49.6 ms
+     + FETCH FROM CLASS Transaction (24,097μs)
+        + FETCH FROM CLUSTER 42 ASC (3,688μs)
+        + FETCH FROM CLUSTER 43 ASC (3,077μs)
+        + FETCH FROM CLUSTER 44 ASC (2,785μs)
+        + FETCH FROM CLUSTER 45 ASC (2,422μs)
+        + FETCH FROM CLUSTER 46 ASC (3,719μs)
+        + FETCH FROM CLUSTER 47 ASC (2,498μs)
+        + FETCH FROM CLUSTER 48 ASC (2,590μs)
+        + FETCH FROM CLUSTER 49 ASC (3,314μs)
+        + FETCH NEW RECORDS FROM CURRENT TRANSACTION SCOPE (if any) (0μs)
+     + FILTER ITEMS WHERE  (16,804μs)
+       transactionStatus.toUpperCase() = 'FAILED' AND timestamp.asString() > '2026-11-01 00:00:00'
+
+===== 12_advanced_analytics.sql: PASSED

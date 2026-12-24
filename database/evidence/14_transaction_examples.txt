@@ -1,0 +1,62 @@
+===== 14_transaction_examples.sql
+
+## Starting balances
+[1] SELECT accountId, currentBalance FROM Account WHERE accountId IN ['DEMO-A1', 'DEMO-A4'] ORDER BY accountId
+  -> OK, 2 row(s), 5.6 ms
+     {"accountId": "DEMO-A1", "currentBalance": 1450.25}
+     {"accountId": "DEMO-A4", "currentBalance": 8200.0}
+
+## Commit: a transfer is five writes or none
+[2] BEGIN;
+LET src = SELECT FROM Account WHERE accountId = 'DEMO-A4';
+LET dst = SELECT FROM Account WHERE accountId = 'DEMO-A1';
+UPDATE Account SET currentBalance = currentBalance - 100 WHERE accountId = 'DEMO-A4';
+UPDATE Account SET currentBalance = currentBalance + 100 WHERE accountId = 'DEMO-A1';
+LET tx = CREATE VERTEX Transaction SET transactionId = 'DEMO-TX-COMMIT', amount = 100, currency = 'USD', transactionType = 'TRANSFER', transactionStatus = 'COMPLETED', timestamp = '2024-03-11 09:00:00', channel = 'WEB';
+CREATE EDGE INITIATED FROM $src TO $tx;
+CREATE EDGE RECEIVED_BY FROM $tx TO $dst;
+COMMIT RETRY 10;
+RETURN $tx;
+  -> OK, 1 row(s), 40.9 ms
+     {"@rid": "#42:1328", "@class": "Transaction", "transactionId": "DEMO-TX-COMMIT", "amount": 100, "currency": "USD", "transactionType": "TRANSFER", "transactionStatus": "COMPLETED", "timestamp": "2024-03-11 09:00:00", "channel": "WEB"}
+
+## After commit: A1 is 100 higher, A4 is 100 lower
+[3] SELECT accountId, currentBalance FROM Account WHERE accountId IN ['DEMO-A1', 'DEMO-A4'] ORDER BY accountId
+  -> OK, 2 row(s), 4.2 ms
+     {"accountId": "DEMO-A1", "currentBalance": 1550.25}
+     {"accountId": "DEMO-A4", "currentBalance": 8100.0}
+
+## Rollback: explicitly abandoned
+[4] BEGIN;
+UPDATE Account SET currentBalance = 0 WHERE accountId = 'DEMO-A4';
+ROLLBACK;
+RETURN 'rolled back';
+  -> OK, 1 row(s), 4.8 ms
+     {"value": "rolled back"}
+
+## Atomicity: the last write is invalid, so the debit before it must vanish too
+[5] BEGIN;
+UPDATE Account SET currentBalance = currentBalance - 5000 WHERE accountId = 'DEMO-A4';
+CREATE VERTEX Transaction SET transactionId = 'DEMO-TX-INVALID', amount = -5000, currency = 'USD', transactionType = 'TRANSFER', transactionStatus = 'COMPLETED', timestamp = '2024-03-11 09:05:00', channel = 'WEB';
+COMMIT;
+  -> OK, rejected as expected: HTTP 500: com.orientechnologies.orient.core.exception.OValidationException: The field 'Transaction.amount' is less than 0	DB name="graphsentinel"	Error Code="4"
+
+## Neither failed attempt left a trace
+[6] SELECT accountId, currentBalance FROM Account WHERE accountId = 'DEMO-A4' AND currentBalance = 8100
+  -> OK, 1 row(s), 3.7 ms
+     {"accountId": "DEMO-A4", "currentBalance": 8100.0}
+
+[7] SELECT FROM Transaction WHERE transactionId = 'DEMO-TX-INVALID'
+  -> OK, 0 row(s), 4.1 ms
+
+## Undo the committed example so this script can run again
+[8] BEGIN;
+UPDATE Account SET currentBalance = currentBalance + 100 WHERE accountId = 'DEMO-A4';
+UPDATE Account SET currentBalance = currentBalance - 100 WHERE accountId = 'DEMO-A1';
+DELETE VERTEX Transaction WHERE transactionId = 'DEMO-TX-COMMIT';
+COMMIT RETRY 10;
+RETURN 'restored';
+  -> OK, 1 row(s), 23.8 ms
+     {"value": "restored"}
+
+===== 14_transaction_examples.sql: PASSED

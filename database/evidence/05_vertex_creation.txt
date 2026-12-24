@@ -1,0 +1,142 @@
+===== 05_vertex_creation.sql
+
+## Remove an earlier copy of the scenario
+[1] DELETE VERTEX Customer WHERE customerId LIKE 'DEMO-%'
+  -> OK, 1 row(s), 3.5 ms
+     {"count": 0}
+
+[2] DELETE VERTEX Account WHERE accountId LIKE 'DEMO-%'
+  -> OK, 1 row(s), 10.3 ms
+     {"count": 0}
+
+[3] DELETE VERTEX Transaction WHERE transactionId LIKE 'DEMO-%'
+  -> OK, 1 row(s), 13.5 ms
+     {"count": 0}
+
+[4] DELETE VERTEX Merchant WHERE merchantId LIKE 'DEMO-%'
+  -> OK, 1 row(s), 3.4 ms
+     {"count": 0}
+
+[5] DELETE VERTEX Device WHERE deviceId LIKE 'DEMO-%'
+  -> OK, 1 row(s), 3.6 ms
+     {"count": 0}
+
+[6] DELETE VERTEX IPAddress WHERE ipId LIKE 'DEMO-%'
+  -> OK, 1 row(s), 4.2 ms
+     {"count": 0}
+
+[7] DELETE VERTEX Alert WHERE alertId LIKE 'DEMO-%'
+  -> OK, 1 row(s), 4.1 ms
+     {"count": 0}
+
+[8] DELETE VERTEX Investigation WHERE caseId LIKE 'DEMO-%'
+  -> OK, 1 row(s), 4.8 ms
+     {"count": 0}
+
+[9] DELETE VERTEX Investigator WHERE investigatorId LIKE 'DEMO-%'
+  -> OK, 1 row(s), 5.0 ms
+     {"count": 0}
+
+[10] DELETE VERTEX Evidence WHERE evidenceId LIKE 'DEMO-%'
+  -> OK, 1 row(s), 4.7 ms
+     {"count": 0}
+
+## Customers
+[11] CREATE VERTEX Customer SET customerId = 'DEMO-C1', fullName = 'Ana Demo', email = 'ana.demo@example.com', phone = '+1-555-0101', nationalIdReference = 'SYN-0001', dateOfBirth = '1988-04-12', registrationDate = '2024-02-01', riskLevel = 'HIGH', accountStatus = 'ACTIVE', createdAt = sysdate()
+  -> OK, 1 row(s), 20.6 ms
+     {"@rid": "#26:0", "@class": "Customer", "customerId": "DEMO-C1", "fullName": "Ana Demo", "email": "ana.demo@example.com", "phone": "+1-555-0101", "nationalIdReference": "SYN-0001", "dateOfBirth": "1988-04-12 00:00:00", "registrationDate": "2024-02-01 00:00:00", "riskLevel": "HIGH", "accountStatus": "ACTIVE", "createdAt": "2026-12-24 06:51:58"}
+
+[12] CREATE VERTEX Customer SET customerId = 'DEMO-C2', fullName = 'Ben Demo', email = 'ben.demo@example.com', phone = '+1-555-0102', nationalIdReference = 'SYN-0002', dateOfBirth = '1991-09-30', registrationDate = '2024-02-03', riskLevel = 'HIGH', accountStatus = 'ACTIVE', createdAt = sysdate()
+  -> OK, 1 row(s), 6.9 ms
+     {"@rid": "#27:0", "@class": "Customer", "customerId": "DEMO-C2", "fullName": "Ben Demo", "email": "ben.demo@example.com", "phone": "+1-555-0102", "nationalIdReference": "SYN-0002", "dateOfBirth": "1991-09-30 00:00:00", "registrationDate": "2024-02-03 00:00:00", "riskLevel": "HIGH", "accountStatus": "ACTIVE", "createdAt": "2026-12-24 06:51:58"}
+
+[13] CREATE VERTEX Customer SET customerId = 'DEMO-C3', fullName = 'Cara Demo', email = 'cara.demo@example.com', phone = '+1-555-0103', nationalIdReference = 'SYN-0003', dateOfBirth = '1979-01-22', registrationDate = '2024-02-04', riskLevel = 'MEDIUM', accountStatus = 'ACTIVE', createdAt = sysdate()
+  -> OK, 1 row(s), 8.4 ms
+     {"@rid": "#28:0", "@class": "Customer", "customerId": "DEMO-C3", "fullName": "Cara Demo", "email": "cara.demo@example.com", "phone": "+1-555-0103", "nationalIdReference": "SYN-0003", "dateOfBirth": "1979-01-22 00:00:00", "registrationDate": "2024-02-04 00:00:00", "riskLevel": "MEDIUM", "accountStatus": "ACTIVE", "createdAt": "2026-12-24 06:51:58"}
+
+[14] CREATE VERTEX Customer SET customerId = 'DEMO-C4', fullName = 'Dan Demo', email = 'dan.demo@example.com', phone = '+1-555-0104', nationalIdReference = 'SYN-0004', dateOfBirth = '1995-07-08', registrationDate = '2023-06-15', riskLevel = 'LOW', accountStatus = 'ACTIVE', createdAt = sysdate()
+  -> OK, 1 row(s), 8.0 ms
+     {"@rid": "#29:0", "@class": "Customer", "customerId": "DEMO-C4", "fullName": "Dan Demo", "email": "dan.demo@example.com", "phone": "+1-555-0104", "nationalIdReference": "SYN-0004", "dateOfBirth": "1995-07-08 00:00:00", "registrationDate": "2023-06-15 00:00:00", "riskLevel": "LOW", "accountStatus": "ACTIVE", "createdAt": "2026-12-24 06:51:58"}
+
+## Accounts
+[15] CREATE VERTEX Account SET accountId = 'DEMO-A1', accountNumber = 'SYN-ACC-0001', accountType = 'CHECKING', currency = 'USD', currentBalance = 1450.25, accountStatus = 'ACTIVE', openedAt = '2024-02-01 09:00:00'
+  -> OK, 1 row(s), 22.4 ms
+     {"@rid": "#34:0", "@class": "Account", "accountId": "DEMO-A1", "accountNumber": "SYN-ACC-0001", "accountType": "CHECKING", "currency": "USD", "currentBalance": 1450.25, "accountStatus": "ACTIVE", "openedAt": "2024-02-01 09:00:00"}
+
+[16] CREATE VERTEX Account SET accountId = 'DEMO-A2', accountNumber = 'SYN-ACC-0002', accountType = 'CHECKING', currency = 'USD', currentBalance = 310.00, accountStatus = 'ACTIVE', openedAt = '2024-02-03 09:00:00'
+  -> OK, 1 row(s), 16.5 ms
+     {"@rid": "#35:0", "@class": "Account", "accountId": "DEMO-A2", "accountNumber": "SYN-ACC-0002", "accountType": "CHECKING", "currency": "USD", "currentBalance": 310.0, "accountStatus": "ACTIVE", "openedAt": "2024-02-03 09:00:00"}
+
+[17] CREATE VERTEX Account SET accountId = 'DEMO-A3', accountNumber = 'SYN-ACC-0003', accountType = 'BUSINESS', currency = 'USD', currentBalance = 275.50, accountStatus = 'ACTIVE', openedAt = '2024-02-04 09:00:00'
+  -> OK, 1 row(s), 7.9 ms
+     {"@rid": "#36:0", "@class": "Account", "accountId": "DEMO-A3", "accountNumber": "SYN-ACC-0003", "accountType": "BUSINESS", "currency": "USD", "currentBalance": 275.5, "accountStatus": "ACTIVE", "openedAt": "2024-02-04 09:00:00"}
+
+[18] CREATE VERTEX Account SET accountId = 'DEMO-A4', accountNumber = 'SYN-ACC-0004', accountType = 'SAVINGS', currency = 'USD', currentBalance = 8200.00, accountStatus = 'ACTIVE', openedAt = '2023-06-15 09:00:00'
+  -> OK, 1 row(s), 6.0 ms
+     {"@rid": "#37:0", "@class": "Account", "accountId": "DEMO-A4", "accountNumber": "SYN-ACC-0004", "accountType": "SAVINGS", "currency": "USD", "currentBalance": 8200.0, "accountStatus": "ACTIVE", "openedAt": "2023-06-15 09:00:00"}
+
+## Merchant, devices and addresses
+[19] CREATE VERTEX Merchant SET merchantId = 'DEMO-M1', merchantName = 'Demo Grocery', category = 'GROCERY', country = 'US', riskCategory = 'LOW', status = 'ACTIVE'
+  -> OK, 1 row(s), 7.4 ms
+     {"@rid": "#50:0", "@class": "Merchant", "merchantId": "DEMO-M1", "merchantName": "Demo Grocery", "category": "GROCERY", "country": "US", "riskCategory": "LOW", "status": "ACTIVE"}
+
+[20] CREATE VERTEX Device SET deviceId = 'DEMO-D1', deviceType = 'MOBILE', operatingSystem = 'Android 14', browser = 'Chrome', firstSeen = '2024-02-01 09:05:00', lastSeen = '2024-03-10 14:40:00', deviceFingerprint = 'syn-fp-0001'
+  -> OK, 1 row(s), 5.7 ms
+     {"@rid": "#58:0", "@class": "Device", "deviceId": "DEMO-D1", "deviceType": "MOBILE", "operatingSystem": "Android 14", "browser": "Chrome", "firstSeen": "2024-02-01 09:05:00", "lastSeen": "2024-03-10 14:40:00", "deviceFingerprint": "syn-fp-0001"}
+
+[21] CREATE VERTEX Device SET deviceId = 'DEMO-D2', deviceType = 'DESKTOP', operatingSystem = 'Windows 11', browser = 'Edge', firstSeen = '2023-06-15 10:00:00', lastSeen = '2024-03-09 18:00:00', deviceFingerprint = 'syn-fp-0002'
+  -> OK, 1 row(s), 5.6 ms
+     {"@rid": "#59:0", "@class": "Device", "deviceId": "DEMO-D2", "deviceType": "DESKTOP", "operatingSystem": "Windows 11", "browser": "Edge", "firstSeen": "2023-06-15 10:00:00", "lastSeen": "2024-03-09 18:00:00", "deviceFingerprint": "syn-fp-0002"}
+
+[22] CREATE VERTEX IPAddress SET ipId = 'DEMO-IP1', ipAddress = '203.0.113.10', country = 'NL', city = 'Amsterdam', isp = 'Demo Hosting', isProxy = true, firstSeen = '2024-02-01 09:05:00', lastSeen = '2024-03-10 14:40:00'
+  -> OK, 1 row(s), 5.0 ms
+     {"@rid": "#66:0", "@class": "IPAddress", "ipId": "DEMO-IP1", "ipAddress": "203.0.113.10", "country": "NL", "city": "Amsterdam", "isp": "Demo Hosting", "isProxy": true, "firstSeen": "2024-02-01 09:05:00", "lastSeen": "2024-03-10 14:40:00"}
+
+[23] CREATE VERTEX IPAddress SET ipId = 'DEMO-IP2', ipAddress = '198.51.100.20', country = 'US', city = 'Austin', isp = 'Demo Cable', isProxy = false, firstSeen = '2023-06-15 10:00:00', lastSeen = '2024-03-09 18:00:00'
+  -> OK, 1 row(s), 7.3 ms
+     {"@rid": "#67:0", "@class": "IPAddress", "ipId": "DEMO-IP2", "ipAddress": "198.51.100.20", "country": "US", "city": "Austin", "isp": "Demo Cable", "isProxy": false, "firstSeen": "2023-06-15 10:00:00", "lastSeen": "2024-03-09 18:00:00"}
+
+## Transactions, each with a flexible metadata document
+[24] CREATE VERTEX Transaction SET transactionId = 'DEMO-T1', amount = 9500, currency = 'USD', transactionType = 'TRANSFER', transactionStatus = 'COMPLETED', timestamp = '2024-03-10 14:05:00', channel = 'MOBILE', metadata = {'appVersion': '5.2.1', 'geo': {'lat': 52.37, 'lon': 4.89}}
+  -> OK, 1 row(s), 8.9 ms
+     {"@rid": "#42:0", "@class": "Transaction", "transactionId": "DEMO-T1", "amount": 9500, "currency": "USD", "transactionType": "TRANSFER", "transactionStatus": "COMPLETED", "timestamp": "2024-03-10 14:05:00", "channel": "MOBILE", "metadata": {"appVersion": "5.2.1", "geo": {"lat": 52.37, "lon": 4.89}}}
+
+[25] CREATE VERTEX Transaction SET transactionId = 'DEMO-T2', amount = 9400, currency = 'USD', transactionType = 'TRANSFER', transactionStatus = 'COMPLETED', timestamp = '2024-03-10 14:21:00', channel = 'MOBILE', metadata = {'appVersion': '5.2.1'}
+  -> OK, 1 row(s), 25.8 ms
+     {"@rid": "#43:0", "@class": "Transaction", "transactionId": "DEMO-T2", "amount": 9400, "currency": "USD", "transactionType": "TRANSFER", "transactionStatus": "COMPLETED", "timestamp": "2024-03-10 14:21:00", "channel": "MOBILE", "metadata": {"appVersion": "5.2.1"}}
+
+[26] CREATE VERTEX Transaction SET transactionId = 'DEMO-T3', amount = 9300, currency = 'USD', transactionType = 'TRANSFER', transactionStatus = 'COMPLETED', timestamp = '2024-03-10 14:38:00', channel = 'WEB', metadata = {'userAgent': 'Chrome/122', 'sessionMinutes': 3}
+  -> OK, 1 row(s), 5.0 ms
+     {"@rid": "#44:0", "@class": "Transaction", "transactionId": "DEMO-T3", "amount": 9300, "currency": "USD", "transactionType": "TRANSFER", "transactionStatus": "COMPLETED", "timestamp": "2024-03-10 14:38:00", "channel": "WEB", "metadata": {"userAgent": "Chrome/122", "sessionMinutes": 3}}
+
+[27] CREATE VERTEX Transaction SET transactionId = 'DEMO-T4', amount = 120, currency = 'USD', transactionType = 'TRANSFER', transactionStatus = 'COMPLETED', timestamp = '2024-03-05 11:00:00', channel = 'WEB', metadata = {'reference': 'shared dinner'}
+  -> OK, 1 row(s), 3.8 ms
+     {"@rid": "#45:0", "@class": "Transaction", "transactionId": "DEMO-T4", "amount": 120, "currency": "USD", "transactionType": "TRANSFER", "transactionStatus": "COMPLETED", "timestamp": "2024-03-05 11:00:00", "channel": "WEB", "metadata": {"reference": "shared dinner"}}
+
+[28] CREATE VERTEX Transaction SET transactionId = 'DEMO-T5', amount = 45.60, currency = 'USD', transactionType = 'PAYMENT', transactionStatus = 'COMPLETED', timestamp = '2024-03-06 17:30:00', channel = 'POS', metadata = {'terminalId': 'POS-17', 'contactless': true}
+  -> OK, 1 row(s), 11.9 ms
+     {"@rid": "#46:0", "@class": "Transaction", "transactionId": "DEMO-T5", "amount": 45.6, "currency": "USD", "transactionType": "PAYMENT", "transactionStatus": "COMPLETED", "timestamp": "2024-03-06 17:30:00", "channel": "POS", "metadata": {"terminalId": "POS-17", "contactless": true}}
+
+## Alert, case, investigator and evidence
+[29] CREATE VERTEX Alert SET alertId = 'DEMO-AL1', alertType = 'CIRCULAR_TRANSFER', severity = 'CRITICAL', description = 'Funds returned to the originating account through two others within 33 minutes', status = 'LINKED', riskScore = 88, createdAt = '2024-03-10 15:00:00', details = {'hops': 3, 'windowMinutes': 33}
+  -> OK, 1 row(s), 14.5 ms
+     {"@rid": "#74:0", "@class": "Alert", "alertId": "DEMO-AL1", "alertType": "CIRCULAR_TRANSFER", "severity": "CRITICAL", "description": "Funds returned to the originating account through two others within 33 minutes", "status": "LINKED", "riskScore": 88, "createdAt": "2024-03-10 15:00:00", "details": {"hops": 3, "windowMinutes": 33}}
+
+[30] CREATE VERTEX Investigation SET caseId = 'DEMO-CASE1', title = 'Circular transfers between linked customers', priority = 'HIGH', status = 'OPEN', riskScore = 88, createdAt = '2024-03-10 16:00:00', metadata = {'tags': ['circular', 'shared-device']}
+  -> OK, 1 row(s), 8.2 ms
+     {"@rid": "#82:0", "@class": "Investigation", "caseId": "DEMO-CASE1", "title": "Circular transfers between linked customers", "priority": "HIGH", "status": "OPEN", "riskScore": 88, "createdAt": "2024-03-10 16:00:00", "metadata": {"tags": ["circular", "shared-device"]}}
+
+[31] CREATE VERTEX Investigator SET investigatorId = 'DEMO-INV1', name = 'Ivy Demo', email = 'ivy.demo@example.com', department = 'Financial Crime', status = 'ACTIVE'
+  -> OK, 1 row(s), 5.7 ms
+     {"@rid": "#90:0", "@class": "Investigator", "investigatorId": "DEMO-INV1", "name": "Ivy Demo", "email": "ivy.demo@example.com", "department": "Financial Crime", "status": "ACTIVE"}
+
+[32] CREATE VERTEX Evidence SET evidenceId = 'DEMO-E1', evidenceType = 'DEVICE_LOG', description = 'One device signed in to three customer profiles', source = 'Access log', createdAt = '2024-03-10 16:20:00', metadata = {'logins': 14, 'profiles': ['DEMO-C1', 'DEMO-C2', 'DEMO-C3']}
+  -> OK, 1 row(s), 19.0 ms
+     {"@rid": "#98:0", "@class": "Evidence", "evidenceId": "DEMO-E1", "evidenceType": "DEVICE_LOG", "description": "One device signed in to three customer profiles", "source": "Access log", "createdAt": "2024-03-10 16:20:00", "metadata": {"logins": 14, "profiles": ["DEMO-C1", "DEMO-C2", "DEMO-C3"]}}
+
+## Vertices created
+[33] SELECT count(*) AS demoVertices FROM GraphEntity WHERE customerId LIKE 'DEMO-%' OR accountId LIKE 'DEMO-%' OR transactionId LIKE 'DEMO-%' OR merchantId LIKE 'DEMO-%' OR deviceId LIKE 'DEMO-%' OR ipId LIKE 'DEMO-%' OR alertId LIKE 'DEMO-%' OR caseId LIKE 'DEMO-%' OR investigatorId LIKE 'DEMO-%' OR evidenceId LIKE 'DEMO-%'
+  -> OK, 1 row(s), 18.1 ms
+     {"demoVertices": 22}
+
+===== 05_vertex_creation.sql: PASSED
