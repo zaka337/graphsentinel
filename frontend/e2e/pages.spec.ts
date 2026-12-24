@@ -17,11 +17,10 @@ test("every number on the dashboard opens exactly the records it counts", async 
   await page.goto("/");
   const links = page.getByRole("region", { name: "Key figures" }).getByRole("link");
   await expect(links).toHaveCount(6);
-  for (let index = 0; index < 6; index++) {
-    const number = (await links.nth(index).innerText()).match(/^[\d,]+/)![0];
-    await links.nth(index).click();
-    await expect(page.locator("main")).toContainText(new RegExp(`(^|\\D)${number} (in total|match the filters)`));
-    await page.goto("/");
+  const targets = await links.evaluateAll((all) => all.map((link) => ({ text: link.textContent!, to: link.getAttribute("href")! })));
+  for (const { text, to } of targets) {
+    await page.goto(to);
+    await expect(page.locator("main")).toContainText(new RegExp(`(^|\\D)${text.match(/^[\d,]+/)![0]} (in total|match the filters)`));
   }
 });
 

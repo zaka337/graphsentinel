@@ -17,8 +17,8 @@ Last updated: 24 December 2026
 
 | Test | Passed |
 |---|---|
-| Backend, `pytest`, all in one database | 171 of 171 |
-| Browser, `playwright` | 40 of 40 |
+| Backend, `pytest`, all in one database | 178 of 178 |
+| Browser, `playwright` | 41 of 41 |
 | Frontend units, `vitest` | 38 of 38 |
 | SQL scripts from nothing, new database | 15 of 15 |
 | `test_connection.py` on the project database | 10 of 10 |
