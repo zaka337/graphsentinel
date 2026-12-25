@@ -11,6 +11,7 @@ Last updated: 24 December 2026
 - **Backend:** sign-in, three roles, audit log, risk engine with ten rules, cases, alerts, graph, Lab, benchmarks
 - **Frontend:** redesigned on 24 December 2026 ([idea and references](docs/DESIGN_REFERENCES.md)); all pages, graph explorer, Database Intelligence Lab, benchmarks; light and dark; phone width
 - **Evaluation:** benchmark on four sizes, security tests, accessibility tests
+- **Online version:** https://graphsentinel.centralindia.cloudapp.azure.com, on an Azure trial that ends around 24 January 2027; see [docs/AZURE.md](docs/AZURE.md)
 - **Submission:** report (Word and Markdown), slides for four speakers (23 for the talk, 14 more that open by a click) with speaker notes, video script, demonstration checklist, screenshots
 
 ## Tests executed on the final version
