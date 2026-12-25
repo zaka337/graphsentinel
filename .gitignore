@@ -10,3 +10,6 @@ __pycache__/
 *.log
 .ruff_cache/
 tools/
+presentation/slides_raw.pptx
+presentation/slides_plan.json
+~$*

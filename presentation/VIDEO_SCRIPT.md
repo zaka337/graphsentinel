@@ -1,24 +1,24 @@
 # Video script
 
-Planned length: about 10 minutes. This is a script; no video has been recorded. Prepare everything with [DEMO_CHECKLIST.md](DEMO_CHECKLIST.md) first.
+Planned length: about 10 minutes. This is a script; no video has been recorded. Prepare everything with [DEMO_CHECKLIST.md](DEMO_CHECKLIST.md) first. For the presentation in class, use [SPEAKERS.md](SPEAKERS.md) instead.
 
 Speak at a normal pace. Text in **bold** is what you do on the screen.
 
 ## 0:00 Introduction (45 s)
 
-**Show slide 1, then slide 2.**
+**Show slides 1 and 2.**
 
 > Hello. This is our financial fraud detection and investigation system, called GraphSentinel. It is built on OrientDB, a database that combines graphs and documents. All people and transactions you will see are invented.
 
 ## 0:45 The problem (60 s)
 
-**Show slides 3 and 4.**
+**Show slides 3 to 6.**
 
 > A single transfer of nine thousand dollars tells us little. But if the money goes from Ana to Ben, from Ben to Cara, and back to Ana within 33 minutes, it is worth a look. The signal is in the connections. In a table we need one join for every step. In a graph we follow the links.
 
 ## 1:45 Why OrientDB (60 s)
 
-**Show slides 6 and 7.**
+**Show slide 8.**
 
 > OrientDB stores people, accounts and devices as vertices, and their relationships as edges. Each vertex holds direct links to its edges. The same database also stores documents, for example our audit log. We use version 3.2.58, the free Community edition.
 
@@ -72,7 +72,7 @@ python database\run_script.py 14
 
 ## 9:30 Conclusion (30 s)
 
-**Show slide 18.**
+**Show slides 22 and 23.**
 
 > Relationships are stored, not computed. That makes rings, chains and shared devices short queries. Next steps would be checking transactions as they arrive and testing with several servers. Thank you for watching.
 

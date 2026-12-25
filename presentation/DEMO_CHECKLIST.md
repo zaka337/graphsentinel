@@ -16,7 +16,7 @@
 
 - [ ] Sign in as administrator at http://localhost:3000. The logins are in [backend/README.md](../backend/README.md).
 - [ ] Open Studio at http://localhost:2480/studio/index.html and sign in as `admin`.
-- [ ] Open the slides, and keep `screenshots/` ready in case something fails.
+- [ ] Open the slides on the computer you will use, and test one link and one animation. If the live application fails, click the pictures on slide 19.
 
 ## Database
 

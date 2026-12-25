@@ -11,7 +11,7 @@ Last updated: 24 December 2026
 - **Backend:** sign-in, three roles, audit log, risk engine with ten rules, cases, alerts, graph, Lab, benchmarks
 - **Frontend:** redesigned on 24 December 2026 ([idea and references](docs/DESIGN_REFERENCES.md)); all pages, graph explorer, Database Intelligence Lab, benchmarks; light and dark; phone width
 - **Evaluation:** benchmark on four sizes, security tests, accessibility tests
-- **Submission:** report (Word and Markdown), 18 slides with speaker notes, video script, demonstration checklist, screenshots
+- **Submission:** report (Word and Markdown), slides for four speakers (23 for the talk, 14 more that open by a click) with speaker notes, video script, demonstration checklist, screenshots
 
 ## Tests executed on the final version
 
@@ -31,7 +31,7 @@ Details: [docs/TESTING_REPORT.md](docs/TESTING_REPORT.md).
 
 | Point | Who or why |
 |---|---|
-| Names, roll numbers, instructor and university on the title page of the report and on slide 1 | To be filled in by the students |
+| Names, roll numbers, instructor and university on the title page of the report; the names of the speakers in `presentation/team.json` | To be filled in by the students |
 | Recording the video | To be done by the students, with `presentation/VIDEO_SCRIPT.md` |
 | Docker Compose | Docker Desktop does not start here, so nothing could be tested and no file was written |
 | Screen reader, other browsers, real phones | Not tested |
@@ -58,4 +58,4 @@ See [docs/TECHNICAL_RESEARCH.md](docs/TECHNICAL_RESEARCH.md) and [docs/ARCHITECT
 1. Start OrientDB: `powershell -ExecutionPolicy Bypass -File database\start-orientdb.ps1`
 2. Check it: `python database\run_script.py 15` and `python database\test_connection.py`
 3. Start the backend and the frontend as described in their READMEs.
-4. After changing the report or the slides, build them again: `python docs\build_report.py` and `node presentation\build_slides.js`. This overwrites changes made in Word or PowerPoint.
+4. After changing the report or the slides, build them again: `python docs\build_report.py` and `node presentation\build_slides.js` followed by `presentation\finish_slides.ps1` (needs PowerPoint). This overwrites changes made in Word or PowerPoint.
