@@ -47,6 +47,7 @@ for (const [role, theme, width] of [
     test.setTimeout(180_000);
     const context = await browser.newContext({ storageState: state(role), viewport: { width, height: 900 }, baseURL: "http://localhost:3010" });
     await context.addInitScript((value) => localStorage.setItem("theme", value), theme);
+    await context.addInitScript(() => sessionStorage.setItem("opening", "played"));
     const page = await context.newPage();
     const problems: string[] = [];
     let at = "";

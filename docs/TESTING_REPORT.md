@@ -7,7 +7,7 @@ Final run on 24 December 2026, on the version described in this folder. Every au
 | Test | What it covers | Passed |
 |---|---|---|
 | Backend, `pytest` | Database client, sign-in, roles, users, audit log, customers, accounts, transactions, risk engine, cases, alerts, graph, Lab, security, transactions | 184 of 184 |
-| Browser, `playwright` | The complete application in Chrome with the full dataset | 41 of 41 |
+| Browser, `playwright` | The complete application in Chrome with the full dataset | 44 of 44 |
 | Frontend units, `vitest` | Formatting, filters, safe redirects, components, money trail, graph calculations | 38 of 38 |
 | Types and style | TypeScript, Ruff | no findings |
 | SQL scripts from nothing | All 15 scripts in a new database | 15 of 15 |
@@ -15,7 +15,7 @@ Final run on 24 December 2026, on the version described in this folder. Every au
 | `test_connection.py` | Parameters, injection, rights of both accounts | 10 of 10 |
 | Backup and restore | Every class, property, index and record compared by checksum | 33 of 33 identical |
 
-In the last full browser run, 40 of 41 tests passed: the new test of the dashboard numbers exceeded its time limit. It was shortened and passed when its file was run again.
+The last full browser run passed 44 of 44 tests. In the full run before the test of the dashboard numbers was shortened, that test exceeded its time limit.
 
 ## Database
 

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { Opening, startOpening } from "@/components/opening/opening";
 import "./globals.css";
 import { Providers } from "./providers";
 
@@ -15,9 +16,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: applyTheme }} />
+        <script dangerouslySetInnerHTML={{ __html: `${applyTheme}${startOpening}` }} />
       </head>
       <body>
+        <Opening />
         <Providers>{children}</Providers>
       </body>
     </html>

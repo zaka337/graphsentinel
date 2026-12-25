@@ -11,7 +11,7 @@ Last updated: 24 December 2026
 - **Backend:** sign-in, three roles, audit log, risk engine with ten rules, cases, alerts, graph, Lab, benchmarks
 - **Frontend:** redesigned on 24 December 2026 ([idea and references](docs/DESIGN_REFERENCES.md)); all pages, graph explorer, Database Intelligence Lab, benchmarks; light and dark; phone width
 - **Evaluation:** benchmark on four sizes, security tests, accessibility tests
-- **Online version:** https://graphsentinel.centralindia.cloudapp.azure.com, on an Azure trial that ends around 24 January 2027; see [docs/AZURE.md](docs/AZURE.md)
+- **Online version:** https://graphsentinel.centralindia.cloudapp.azure.com, on an Azure trial that ends around 24 January 2027; see [docs/AZURE.md](docs/AZURE.md). It includes the opening animation (`frontend/components/opening`)
 - **Submission:** report (Word and Markdown), slides for four speakers (23 for the talk, 14 more that open by a click) with speaker notes, video script, demonstration checklist, screenshots
 
 ## Tests executed on the final version
@@ -19,7 +19,7 @@ Last updated: 24 December 2026
 | Test | Passed |
 |---|---|
 | Backend, `pytest`, all in one database | 184 of 184 |
-| Browser, `playwright` | 41 of 41 |
+| Browser, `playwright` | 44 of 44 |
 | Frontend units, `vitest` | 38 of 38 |
 | SQL scripts from nothing, new database | 15 of 15 |
 | `test_connection.py` on the project database | 10 of 10 |

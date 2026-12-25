@@ -42,3 +42,36 @@ test("does not follow a crafted link to another site", async ({ page }) => {
   await heading(page, "Dashboard");
   expect(new URL(page.url()).host).toBe("localhost:3010");
 });
+
+test("the opening plays once per visit and then uncovers the page", async ({ page }) => {
+  const problems: string[] = [];
+  page.on("pageerror", (error) => problems.push(error.message));
+  await page.goto("/");
+  const opening = page.locator(".opening");
+  await expect(opening).toBeVisible();
+  await page.waitForURL("**/login");
+  await expect(opening).toBeVisible();
+  await expect(opening).toBeHidden();
+  await page.reload();
+  await heading(page, "Sign in");
+  await expect(opening).toBeHidden();
+  expect(problems).toEqual([]);
+});
+
+test("typing or clicking ends the opening, and the key is not lost", async ({ page, context }) => {
+  await page.goto("/login");
+  await expect(page.getByLabel("E-mail")).toBeFocused();
+  await page.keyboard.type("a@b.c");
+  await expect(page.locator(".opening")).toBeHidden({ timeout: 500 });
+  await expect(page.getByLabel("E-mail")).toHaveValue("a@b.c");
+  const second = await context.newPage();
+  await second.goto("/login");
+  await second.mouse.click(5, 5);
+  await expect(second.locator(".opening")).toBeHidden({ timeout: 500 });
+});
+
+test("nothing moves for people who asked for less motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/login");
+  await expect(page.locator(".opening")).toBeHidden({ timeout: 500 });
+});
