@@ -6,13 +6,13 @@ Final run on 24 December 2026, on the version described in this folder. Every au
 
 | Test | What it covers | Passed |
 |---|---|---|
-| Backend, `pytest` | Database client, sign-in, roles, users, audit log, customers, accounts, transactions, risk engine, cases, alerts, graph, Lab, security, transactions | 184 of 184 |
+| Backend, `pytest` | Database client, sign-in, roles, users, audit log, customers, accounts, transactions, risk engine, cases, alerts, graph, Lab, security, transactions | 202 of 202 |
 | Browser, `playwright` | The complete application in Chrome with the full dataset | 44 of 44 |
 | Frontend units, `vitest` | Formatting, filters, safe redirects, components, money trail, graph calculations | 38 of 38 |
 | Types and style | TypeScript, Ruff | no findings |
 | SQL scripts from nothing | All 15 scripts in a new database | 15 of 15 |
 | SQL scripts on the full dataset | 02 to 04 and 08 to 15 | 11 of 11 |
-| `test_connection.py` | Parameters, injection, rights of both accounts | 10 of 10 |
+| `test_connection.py` | Parameters, injection, rights of both accounts | 13 of 13 |
 | Backup and restore | Every class, property, index and record compared by checksum | 33 of 33 identical |
 
 The last full browser run passed 44 of 44 tests. In the full run before the test of the dashboard numbers was shortened, that test exceeded its time limit.
@@ -66,6 +66,10 @@ Median of 12 requests through the running application, project database with 10,
 | Fault | Found by | Fix |
 |---|---|---|
 | The database role `writer` could give itself every right | Direct attempt with the backend's account | Script 13 |
+| The backend's account could change past amounts, delete evidence and create classes | Review: harmful statements tried as that account | Narrow rights and read-only fields (scripts 03 and 13) |
+| The schema accepted an amount of zero, the currency `???`, an e-mail without @, the same national ID twice and a payment to a person | The same review | Stricter rules (scripts 02 to 04) |
+| Queries of the Lab's read-only account took up to 50 times longer than necessary | Timing the same query with three accounts | Another policy for its role (script 13) |
+| The example transfer did not check the balance or update the running total | The same review | Script 14 |
 | Expanding a record in the graph dropped its edges | Browser test | Edges are added to the ones already shown |
 | `shortestPath` found paths of at most 11 instead of 12 steps | Comparison with separately computed distances | Limit raised by one |
 | A hidden record could come back underneath another one, where it could not be clicked | Browser test that failed only sometimes | Records return to their old place, and new ones never cover others; test repeated 12 times |

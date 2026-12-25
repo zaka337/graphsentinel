@@ -2,61 +2,85 @@
 
 ## Starting balances
 [1] SELECT accountId, currentBalance FROM Account WHERE accountId IN ['DEMO-A1', 'DEMO-A4'] ORDER BY accountId
-  -> OK, 2 row(s), 5.6 ms
+  -> OK, 2 row(s), 4.0 ms
      {"accountId": "DEMO-A1", "currentBalance": 1450.25}
      {"accountId": "DEMO-A4", "currentBalance": 8200.0}
 
-## Commit: a transfer is five writes or none
+## Commit: a transfer is five writes and the running total, or nothing
 [2] BEGIN;
 LET src = SELECT FROM Account WHERE accountId = 'DEMO-A4';
 LET dst = SELECT FROM Account WHERE accountId = 'DEMO-A1';
+IF ($src[0].currentBalance < 100) {
+  ROLLBACK;
+  RETURN 'refused: not enough money';
+}
 UPDATE Account SET currentBalance = currentBalance - 100 WHERE accountId = 'DEMO-A4';
 UPDATE Account SET currentBalance = currentBalance + 100 WHERE accountId = 'DEMO-A1';
 LET tx = CREATE VERTEX Transaction SET transactionId = 'DEMO-TX-COMMIT', amount = 100, currency = 'USD', transactionType = 'TRANSFER', transactionStatus = 'COMPLETED', timestamp = '2024-03-11 09:00:00', channel = 'WEB';
 CREATE EDGE INITIATED FROM $src TO $tx;
 CREATE EDGE RECEIVED_BY FROM $tx TO $dst;
+UPDATE TRANSFERS_TO SET transferCount = transferCount + 1, totalAmount = totalAmount + 100 WHERE out.accountId = 'DEMO-A4' AND in.accountId = 'DEMO-A1';
 COMMIT RETRY 10;
 RETURN $tx;
-  -> OK, 1 row(s), 40.9 ms
-     {"@rid": "#42:1328", "@class": "Transaction", "transactionId": "DEMO-TX-COMMIT", "amount": 100, "currency": "USD", "transactionType": "TRANSFER", "transactionStatus": "COMPLETED", "timestamp": "2024-03-11 09:00:00", "channel": "WEB"}
+  -> OK, 1 row(s), 18.2 ms
+     {"@rid": "#43:1328", "@class": "Transaction", "transactionId": "DEMO-TX-COMMIT", "amount": 100, "currency": "USD", "transactionType": "TRANSFER", "transactionStatus": "COMPLETED", "timestamp": "2024-03-11 09:00:00", "channel": "WEB"}
 
 ## After commit: A1 is 100 higher, A4 is 100 lower
 [3] SELECT accountId, currentBalance FROM Account WHERE accountId IN ['DEMO-A1', 'DEMO-A4'] ORDER BY accountId
-  -> OK, 2 row(s), 4.2 ms
+  -> OK, 2 row(s), 3.5 ms
      {"accountId": "DEMO-A1", "currentBalance": 1550.25}
      {"accountId": "DEMO-A4", "currentBalance": 8100.0}
 
+## The running total followed the transfer
+[4] SELECT out.accountId AS sender, in.accountId AS receiver, transferCount, totalAmount FROM TRANSFERS_TO WHERE out.accountId = 'DEMO-A4' AND in.accountId = 'DEMO-A1' AND transferCount = 2 AND totalAmount = 220
+  -> OK, 1 row(s), 3.0 ms
+     {"sender": "DEMO-A4", "receiver": "DEMO-A1", "transferCount": 2, "totalAmount": 220}
+
+## Refused: more money than the account holds
+[5] BEGIN;
+LET src = SELECT FROM Account WHERE accountId = 'DEMO-A4';
+IF ($src[0].currentBalance < 1000000) {
+  ROLLBACK;
+  RETURN 'refused: not enough money';
+}
+UPDATE Account SET currentBalance = currentBalance - 1000000 WHERE accountId = 'DEMO-A4';
+COMMIT;
+RETURN 'paid';
+  -> OK, 1 row(s), 14.4 ms
+     {"value": "refused: not enough money"}
+
 ## Rollback: explicitly abandoned
-[4] BEGIN;
+[6] BEGIN;
 UPDATE Account SET currentBalance = 0 WHERE accountId = 'DEMO-A4';
 ROLLBACK;
 RETURN 'rolled back';
-  -> OK, 1 row(s), 4.8 ms
+  -> OK, 1 row(s), 3.1 ms
      {"value": "rolled back"}
 
 ## Atomicity: the last write is invalid, so the debit before it must vanish too
-[5] BEGIN;
+[7] BEGIN;
 UPDATE Account SET currentBalance = currentBalance - 5000 WHERE accountId = 'DEMO-A4';
 CREATE VERTEX Transaction SET transactionId = 'DEMO-TX-INVALID', amount = -5000, currency = 'USD', transactionType = 'TRANSFER', transactionStatus = 'COMPLETED', timestamp = '2024-03-11 09:05:00', channel = 'WEB';
 COMMIT;
-  -> OK, rejected as expected: HTTP 500: com.orientechnologies.orient.core.exception.OValidationException: The field 'Transaction.amount' is less than 0	DB name="graphsentinel"	Error Code="4"
+  -> OK, rejected as expected: HTTP 500: com.orientechnologies.orient.core.exception.OValidationException: The field 'Transaction.amount' is less than 0.01	DB name="graphsentinel"	Error Code="4"
 
 ## Neither failed attempt left a trace
-[6] SELECT accountId, currentBalance FROM Account WHERE accountId = 'DEMO-A4' AND currentBalance = 8100
-  -> OK, 1 row(s), 3.7 ms
+[8] SELECT accountId, currentBalance FROM Account WHERE accountId = 'DEMO-A4' AND currentBalance = 8100
+  -> OK, 1 row(s), 3.1 ms
      {"accountId": "DEMO-A4", "currentBalance": 8100.0}
 
-[7] SELECT FROM Transaction WHERE transactionId = 'DEMO-TX-INVALID'
-  -> OK, 0 row(s), 4.1 ms
+[9] SELECT FROM Transaction WHERE transactionId = 'DEMO-TX-INVALID'
+  -> OK, 0 row(s), 2.8 ms
 
 ## Undo the committed example so this script can run again
-[8] BEGIN;
+[10] BEGIN;
 UPDATE Account SET currentBalance = currentBalance + 100 WHERE accountId = 'DEMO-A4';
 UPDATE Account SET currentBalance = currentBalance - 100 WHERE accountId = 'DEMO-A1';
+UPDATE TRANSFERS_TO SET transferCount = transferCount - 1, totalAmount = totalAmount - 100 WHERE out.accountId = 'DEMO-A4' AND in.accountId = 'DEMO-A1';
 DELETE VERTEX Transaction WHERE transactionId = 'DEMO-TX-COMMIT';
 COMMIT RETRY 10;
 RETURN 'restored';
-  -> OK, 1 row(s), 23.8 ms
+  -> OK, 1 row(s), 6.0 ms
      {"value": "restored"}
 
 ===== 14_transaction_examples.sql: PASSED

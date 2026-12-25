@@ -21,11 +21,15 @@ def check(name: str, passed: bool, detail: object = "") -> None:
 
 
 def denied(client: OrientClient, sql: str) -> tuple[bool, str]:
+    # Rolled back at the end, so that nothing is lost if the database wrongly accepts the statement.
     try:
-        client.command(sql)
+        if sql.startswith("CREATE CLASS"):  # the schema cannot change inside a transaction
+            client.command(sql)
+        else:
+            client.script(f"BEGIN;\n{sql};\nROLLBACK;")
     except OrientError as error:
         text = str(error)
-        return "permission" in text.lower() or "Invalid role" in text or "HTTP 401" in text or "HTTP 403" in text, text[:140]
+        return "permission" in text.lower() or "Invalid role" in text or "immutable" in text or "not allowed" in text or "HTTP 401" in text or "HTTP 403" in text, text[:140]
     return False, "accepted"
 
 
@@ -37,18 +41,22 @@ check("application account reads with a named parameter", rows == [{"fullName": 
 rows = app.command(BY_ID, {"id": "x' OR '1' = '1"})
 check("an injection attempt in a parameter is plain text", rows == [], rows)
 
-app.command("DELETE VERTEX Merchant WHERE merchantId = :id", {"id": KEY})
-app.command("""CREATE VERTEX Merchant SET merchantId = :id, merchantName = 'Connection test', category = 'TEST',
-    country = 'US', riskCategory = 'LOW', status = 'ACTIVE'""", {"id": KEY})
-rows = reader.command("SELECT merchantId FROM Merchant WHERE merchantId = :id", {"id": KEY})
-check("application account writes, reader sees it", rows == [{"merchantId": KEY}], rows)
-app.command("DELETE VERTEX Merchant WHERE merchantId = :id", {"id": KEY})
+# Risk assessments are the only business records this account may also delete.
+app.command("DELETE FROM RiskAssessment WHERE assessmentId = :id", {"id": KEY})
+app.command("""INSERT INTO RiskAssessment SET assessmentId = :id, score = 0, category = 'LOW', assessedAt = sysdate(),
+    subject = (SELECT FROM Customer WHERE customerId = 'DEMO-C1')""", {"id": KEY})
+rows = reader.command("SELECT assessmentId FROM RiskAssessment WHERE assessmentId = :id", {"id": KEY})
+check("application account writes, reader sees it", rows == [{"assessmentId": KEY}], rows)
+app.command("DELETE FROM RiskAssessment WHERE assessmentId = :id", {"id": KEY})
 
 check("reader cannot insert", *denied(reader, "INSERT INTO AuditEvent SET eventId = 'x', eventType = 'x', actor = 'x', occurredAt = sysdate()"))
 check("reader cannot delete", *denied(reader, "DELETE VERTEX Customer WHERE customerId = 'DEMO-C1'"))
-check("application account cannot drop a class", *denied(app, "DROP CLASS AuditEvent UNSAFE"))
+check("application account cannot create a class", *denied(app, "CREATE CLASS ConnectionTest"))
 check("application account cannot read password hashes", *denied(app, "SELECT name, password FROM OUser"))
 check("application account cannot delete audit events", *denied(app, "DELETE FROM AuditEvent"))
+check("application account cannot change a past amount", *denied(app, "UPDATE Transaction SET amount = 1 WHERE transactionId = 'DEMO-T1'"))
+check("application account cannot delete a transaction", *denied(app, "DELETE VERTEX Transaction WHERE transactionId = 'DEMO-T1'"))
+check("application account cannot delete an account", *denied(app, "DELETE VERTEX Account WHERE accountId = 'DEMO-A1'"))
 check("application account cannot raise its own rights", *denied(app, "GRANT ALL ON database.systemclusters TO writer"))
 check("wrong password is refused", *denied(wrong, "SELECT FROM Customer LIMIT 1"))
 

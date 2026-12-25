@@ -2,172 +2,486 @@
 
 ## The backend's role cannot change roles or rights
 [1] REVOKE ALL ON database.class.ORole FROM writer
-  -> OK, 1 row(s), 8.2 ms
+  -> OK, 1 row(s), 8.9 ms
      {"operation": "grant", "role": "writer", "permission": "ALL", "resource": "database.class.ORole"}
 
 [2] REVOKE ALL ON database.class.OSecurityPolicy FROM writer
-  -> OK, 1 row(s), 4.5 ms
+  -> OK, 1 row(s), 7.1 ms
      {"operation": "grant", "role": "writer", "permission": "ALL", "resource": "database.class.OSecurityPolicy"}
 
+## The backend's role cannot change the schema
+[3] REVOKE ALL ON database.schema FROM writer
+  -> OK, 1 row(s), 6.2 ms
+     {"operation": "grant", "role": "writer", "permission": "ALL", "resource": "database.schema"}
+
+[4] GRANT READ ON database.schema TO writer
+  -> OK, 1 row(s), 6.7 ms
+     {"operation": "grant", "role": "writer", "permission": "READ", "resource": "database.schema"}
+
 ## Proof: the backend's account cannot raise its own rights
-[3] (as gs_app) GRANT ALL ON database.systemclusters TO writer
+[5] (as gs_app) GRANT ALL ON database.systemclusters TO writer
   -> OK, rejected as expected: HTTP 500: com.orientechnologies.orient.core.exception.OCommandExecutionException: Invalid role: writer	DB name="graphsentinel"
 
-[4] (as gs_app) CREATE SECURITY POLICY open_door SET READ = (1 = 1)
+[6] (as gs_app) CREATE SECURITY POLICY open_door SET READ = (1 = 1)
   -> OK, rejected as expected: HTTP 401: com.orientechnologies.orient.core.exception.OSecurityAccessException: User 'gs_app' does not have permission to execute the operation 'Create' against the resource: ResourceGeneric [name=CLASS, legacyName=database.class].OSecurityPolicy	DB name="graphsentinel"
 
-[5] (as gs_app) SELECT name, password FROM OUser
+[7] (as gs_app) SELECT name, password FROM OUser
   -> OK, rejected as expected: HTTP 401: com.orientechnologies.orient.core.exception.OSecurityAccessException: User 'gs_app' does not have permission to execute the operation 'Read' against the resource: ResourceGeneric [name=SYSTEM_CLUSTER, legacyName=database.systemclusters].null	DB name="graphsentinel"
 
-[6] (as gs_app) DROP CLASS AuditEvent UNSAFE
+[8] (as gs_app) DROP CLASS AuditEvent UNSAFE
   -> OK, rejected as expected: HTTP 401: com.orientechnologies.orient.core.exception.OSecurityAccessException: User 'gs_app' does not have permission to execute the operation 'Update' against the resource: ResourceGeneric [name=CLUSTER, legacyName=database.cluster].internal	DB name="graphsentinel"
 
+[9] (as gs_app) CREATE CLASS SecurityDemo
+  -> OK, rejected as expected: HTTP 401: com.orientechnologies.orient.core.exception.OSecurityAccessException: User 'gs_app' does not have permission to execute the operation 'Create' against the resource: ResourceGeneric [name=SCHEMA, legacyName=database.schema].null	DB name="graphsentinel"
+
+[10] SELECT name FROM (SELECT expand(classes) FROM metadata:schema) WHERE name = 'SecurityDemo'
+  -> OK, 0 row(s), 27.1 ms
+
 ## The audit log can only grow
-[7] REVOKE ALL ON database.class.AuditEvent FROM writer
-  -> OK, 1 row(s), 13.1 ms
+[11] REVOKE ALL ON database.class.AuditEvent FROM writer
+  -> OK, 1 row(s), 11.5 ms
      {"operation": "grant", "role": "writer", "permission": "ALL", "resource": "database.class.AuditEvent"}
 
-[8] GRANT CREATE ON database.class.AuditEvent TO writer
-  -> OK, 1 row(s), 16.1 ms
+[12] GRANT CREATE ON database.class.AuditEvent TO writer
+  -> OK, 1 row(s), 5.4 ms
      {"operation": "grant", "role": "writer", "permission": "CREATE", "resource": "database.class.AuditEvent"}
 
-[9] GRANT READ ON database.class.AuditEvent TO writer
-  -> OK, 1 row(s), 3.7 ms
+[13] GRANT READ ON database.class.AuditEvent TO writer
+  -> OK, 1 row(s), 19.3 ms
      {"operation": "grant", "role": "writer", "permission": "READ", "resource": "database.class.AuditEvent"}
 
 ## Proof: an audit event cannot be changed or removed by the backend
-[10] (as gs_app) INSERT INTO AuditEvent SET eventId = uuid(), eventType = 'SECURITY_CHECK', actor = 'script-13', occurredAt = sysdate(), details = {'note': 'written by script 13'}
-  -> OK, 1 row(s), 32.3 ms
-     {"@rid": "#218:8", "@class": "AuditEvent", "eventId": "8f8037cc-4568-4565-8011-861de31e5e7c", "eventType": "SECURITY_CHECK", "actor": "script-13", "occurredAt": "2026-12-24 09:23:01", "details": {"note": "written by script 13"}}
+[14] (as gs_app) INSERT INTO AuditEvent SET eventId = uuid(), eventType = 'SECURITY_CHECK', actor = 'script-13', occurredAt = sysdate(), details = {'note': 'written by script 13'}
+  -> OK, 1 row(s), 27.3 ms
+     {"@rid": "#222:12", "@class": "AuditEvent", "eventId": "6a4f86d8-f751-46a2-aebf-cb0c255f58c1", "eventType": "SECURITY_CHECK", "actor": "script-13", "occurredAt": "2026-12-25 20:06:44", "details": {"note": "written by script 13"}}
 
-[11] (as gs_app) UPDATE AuditEvent SET details = {'note': 'altered'} WHERE eventType = 'SECURITY_CHECK'
+[15] (as gs_app) UPDATE AuditEvent SET details = {'note': 'altered'} WHERE eventType = 'SECURITY_CHECK'
   -> OK, rejected as expected: HTTP 401: com.orientechnologies.orient.core.exception.OSecurityAccessException: User 'gs_app' does not have permission to execute the operation 'Update' against the resource: ResourceGeneric [name=CLASS, legacyName=database.class].AuditEvent	DB name="graphsentinel"
 
-[12] (as gs_app) DELETE FROM AuditEvent WHERE eventType = 'SECURITY_CHECK'
+[16] (as gs_app) DELETE FROM AuditEvent WHERE eventType = 'SECURITY_CHECK'
   -> OK, rejected as expected: HTTP 401: com.orientechnologies.orient.core.exception.OSecurityAccessException: User 'gs_app' does not have permission to execute the operation 'Delete' against the resource: ResourceGeneric [name=CLASS, legacyName=database.class].AuditEvent	DB name="graphsentinel"
 
-[13] (as gs_app) TRUNCATE CLASS AuditEvent UNSAFE
+[17] (as gs_app) TRUNCATE CLASS AuditEvent UNSAFE
   -> OK, rejected as expected: HTTP 401: com.orientechnologies.orient.core.exception.OSecurityAccessException: User 'gs_app' does not have permission to execute the operation 'Delete' against the resource: ResourceGeneric [name=CLASS, legacyName=database.class].AuditEvent	DB name="graphsentinel"
+
+## The backend cannot rewrite the money
+[18] REVOKE ALL ON database.class.Customer FROM writer
+  -> OK, 1 row(s), 16.7 ms
+     {"operation": "grant", "role": "writer", "permission": "ALL", "resource": "database.class.Customer"}
+
+[19] GRANT READ ON database.class.Customer TO writer
+  -> OK, 1 row(s), 7.0 ms
+     {"operation": "grant", "role": "writer", "permission": "READ", "resource": "database.class.Customer"}
+
+[20] GRANT UPDATE ON database.class.Customer TO writer
+  -> OK, 1 row(s), 6.5 ms
+     {"operation": "grant", "role": "writer", "permission": "UPDATE", "resource": "database.class.Customer"}
+
+[21] REVOKE ALL ON database.class.Account FROM writer
+  -> OK, 1 row(s), 7.7 ms
+     {"operation": "grant", "role": "writer", "permission": "ALL", "resource": "database.class.Account"}
+
+[22] GRANT READ ON database.class.Account TO writer
+  -> OK, 1 row(s), 23.0 ms
+     {"operation": "grant", "role": "writer", "permission": "READ", "resource": "database.class.Account"}
+
+[23] GRANT UPDATE ON database.class.Account TO writer
+  -> OK, 1 row(s), 10.5 ms
+     {"operation": "grant", "role": "writer", "permission": "UPDATE", "resource": "database.class.Account"}
+
+[24] REVOKE ALL ON database.class.Transaction FROM writer
+  -> OK, 1 row(s), 15.3 ms
+     {"operation": "grant", "role": "writer", "permission": "ALL", "resource": "database.class.Transaction"}
+
+[25] GRANT READ ON database.class.Transaction TO writer
+  -> OK, 1 row(s), 22.4 ms
+     {"operation": "grant", "role": "writer", "permission": "READ", "resource": "database.class.Transaction"}
+
+[26] GRANT UPDATE ON database.class.Transaction TO writer
+  -> OK, 1 row(s), 48.5 ms
+     {"operation": "grant", "role": "writer", "permission": "UPDATE", "resource": "database.class.Transaction"}
+
+[27] REVOKE ALL ON database.class.Merchant FROM writer
+  -> OK, 1 row(s), 6.6 ms
+     {"operation": "grant", "role": "writer", "permission": "ALL", "resource": "database.class.Merchant"}
+
+[28] GRANT READ ON database.class.Merchant TO writer
+  -> OK, 1 row(s), 5.8 ms
+     {"operation": "grant", "role": "writer", "permission": "READ", "resource": "database.class.Merchant"}
+
+[29] REVOKE ALL ON database.class.Device FROM writer
+  -> OK, 1 row(s), 12.7 ms
+     {"operation": "grant", "role": "writer", "permission": "ALL", "resource": "database.class.Device"}
+
+[30] GRANT READ ON database.class.Device TO writer
+  -> OK, 1 row(s), 6.9 ms
+     {"operation": "grant", "role": "writer", "permission": "READ", "resource": "database.class.Device"}
+
+[31] REVOKE ALL ON database.class.IPAddress FROM writer
+  -> OK, 1 row(s), 6.8 ms
+     {"operation": "grant", "role": "writer", "permission": "ALL", "resource": "database.class.IPAddress"}
+
+[32] GRANT READ ON database.class.IPAddress TO writer
+  -> OK, 1 row(s), 7.2 ms
+     {"operation": "grant", "role": "writer", "permission": "READ", "resource": "database.class.IPAddress"}
+
+[33] REVOKE ALL ON database.class.OWNS FROM writer
+  -> OK, 1 row(s), 5.4 ms
+     {"operation": "grant", "role": "writer", "permission": "ALL", "resource": "database.class.OWNS"}
+
+[34] GRANT READ ON database.class.OWNS TO writer
+  -> OK, 1 row(s), 5.6 ms
+     {"operation": "grant", "role": "writer", "permission": "READ", "resource": "database.class.OWNS"}
+
+[35] REVOKE ALL ON database.class.INITIATED FROM writer
+  -> OK, 1 row(s), 8.9 ms
+     {"operation": "grant", "role": "writer", "permission": "ALL", "resource": "database.class.INITIATED"}
+
+[36] GRANT READ ON database.class.INITIATED TO writer
+  -> OK, 1 row(s), 6.0 ms
+     {"operation": "grant", "role": "writer", "permission": "READ", "resource": "database.class.INITIATED"}
+
+[37] REVOKE ALL ON database.class.RECEIVED_BY FROM writer
+  -> OK, 1 row(s), 5.6 ms
+     {"operation": "grant", "role": "writer", "permission": "ALL", "resource": "database.class.RECEIVED_BY"}
+
+[38] GRANT READ ON database.class.RECEIVED_BY TO writer
+  -> OK, 1 row(s), 5.3 ms
+     {"operation": "grant", "role": "writer", "permission": "READ", "resource": "database.class.RECEIVED_BY"}
+
+[39] REVOKE ALL ON database.class.TRANSFERS_TO FROM writer
+  -> OK, 1 row(s), 20.6 ms
+     {"operation": "grant", "role": "writer", "permission": "ALL", "resource": "database.class.TRANSFERS_TO"}
+
+[40] GRANT READ ON database.class.TRANSFERS_TO TO writer
+  -> OK, 1 row(s), 7.9 ms
+     {"operation": "grant", "role": "writer", "permission": "READ", "resource": "database.class.TRANSFERS_TO"}
+
+[41] REVOKE ALL ON database.class.PAYS FROM writer
+  -> OK, 1 row(s), 6.9 ms
+     {"operation": "grant", "role": "writer", "permission": "ALL", "resource": "database.class.PAYS"}
+
+[42] GRANT READ ON database.class.PAYS TO writer
+  -> OK, 1 row(s), 7.9 ms
+     {"operation": "grant", "role": "writer", "permission": "READ", "resource": "database.class.PAYS"}
+
+[43] REVOKE ALL ON database.class.USES_DEVICE FROM writer
+  -> OK, 1 row(s), 10.1 ms
+     {"operation": "grant", "role": "writer", "permission": "ALL", "resource": "database.class.USES_DEVICE"}
+
+[44] GRANT READ ON database.class.USES_DEVICE TO writer
+  -> OK, 1 row(s), 8.2 ms
+     {"operation": "grant", "role": "writer", "permission": "READ", "resource": "database.class.USES_DEVICE"}
+
+[45] REVOKE ALL ON database.class.ACCESSED_FROM FROM writer
+  -> OK, 1 row(s), 27.8 ms
+     {"operation": "grant", "role": "writer", "permission": "ALL", "resource": "database.class.ACCESSED_FROM"}
+
+[46] GRANT READ ON database.class.ACCESSED_FROM TO writer
+  -> OK, 1 row(s), 52.0 ms
+     {"operation": "grant", "role": "writer", "permission": "READ", "resource": "database.class.ACCESSED_FROM"}
+
+[47] REVOKE ALL ON database.class.LOCATED_AT FROM writer
+  -> OK, 1 row(s), 6.0 ms
+     {"operation": "grant", "role": "writer", "permission": "ALL", "resource": "database.class.LOCATED_AT"}
+
+[48] GRANT READ ON database.class.LOCATED_AT TO writer
+  -> OK, 1 row(s), 25.5 ms
+     {"operation": "grant", "role": "writer", "permission": "READ", "resource": "database.class.LOCATED_AT"}
+
+[49] REVOKE ALL ON database.class.ASSOCIATED_WITH FROM writer
+  -> OK, 1 row(s), 13.0 ms
+     {"operation": "grant", "role": "writer", "permission": "ALL", "resource": "database.class.ASSOCIATED_WITH"}
+
+[50] GRANT READ ON database.class.ASSOCIATED_WITH TO writer
+  -> OK, 1 row(s), 16.0 ms
+     {"operation": "grant", "role": "writer", "permission": "READ", "resource": "database.class.ASSOCIATED_WITH"}
+
+[51] REVOKE ALL ON database.class.BenchmarkRun FROM writer
+  -> OK, 1 row(s), 16.7 ms
+     {"operation": "grant", "role": "writer", "permission": "ALL", "resource": "database.class.BenchmarkRun"}
+
+[52] GRANT READ ON database.class.BenchmarkRun TO writer
+  -> OK, 1 row(s), 5.6 ms
+     {"operation": "grant", "role": "writer", "permission": "READ", "resource": "database.class.BenchmarkRun"}
+
+## The backend cannot remove alerts, cases or evidence
+[53] REVOKE ALL ON database.class.Alert FROM writer
+  -> OK, 1 row(s), 5.5 ms
+     {"operation": "grant", "role": "writer", "permission": "ALL", "resource": "database.class.Alert"}
+
+[54] GRANT READ ON database.class.Alert TO writer
+  -> OK, 1 row(s), 5.4 ms
+     {"operation": "grant", "role": "writer", "permission": "READ", "resource": "database.class.Alert"}
+
+[55] GRANT CREATE ON database.class.Alert TO writer
+  -> OK, 1 row(s), 10.9 ms
+     {"operation": "grant", "role": "writer", "permission": "CREATE", "resource": "database.class.Alert"}
+
+[56] GRANT UPDATE ON database.class.Alert TO writer
+  -> OK, 1 row(s), 8.1 ms
+     {"operation": "grant", "role": "writer", "permission": "UPDATE", "resource": "database.class.Alert"}
+
+[57] REVOKE ALL ON database.class.Investigation FROM writer
+  -> OK, 1 row(s), 45.0 ms
+     {"operation": "grant", "role": "writer", "permission": "ALL", "resource": "database.class.Investigation"}
+
+[58] GRANT READ ON database.class.Investigation TO writer
+  -> OK, 1 row(s), 7.2 ms
+     {"operation": "grant", "role": "writer", "permission": "READ", "resource": "database.class.Investigation"}
+
+[59] GRANT CREATE ON database.class.Investigation TO writer
+  -> OK, 1 row(s), 12.0 ms
+     {"operation": "grant", "role": "writer", "permission": "CREATE", "resource": "database.class.Investigation"}
+
+[60] GRANT UPDATE ON database.class.Investigation TO writer
+  -> OK, 1 row(s), 11.6 ms
+     {"operation": "grant", "role": "writer", "permission": "UPDATE", "resource": "database.class.Investigation"}
+
+[61] REVOKE ALL ON database.class.Evidence FROM writer
+  -> OK, 1 row(s), 5.2 ms
+     {"operation": "grant", "role": "writer", "permission": "ALL", "resource": "database.class.Evidence"}
+
+[62] GRANT READ ON database.class.Evidence TO writer
+  -> OK, 1 row(s), 6.1 ms
+     {"operation": "grant", "role": "writer", "permission": "READ", "resource": "database.class.Evidence"}
+
+[63] GRANT CREATE ON database.class.Evidence TO writer
+  -> OK, 1 row(s), 81.1 ms
+     {"operation": "grant", "role": "writer", "permission": "CREATE", "resource": "database.class.Evidence"}
+
+[64] GRANT UPDATE ON database.class.Evidence TO writer
+  -> OK, 1 row(s), 6.2 ms
+     {"operation": "grant", "role": "writer", "permission": "UPDATE", "resource": "database.class.Evidence"}
+
+[65] REVOKE ALL ON database.class.Investigator FROM writer
+  -> OK, 1 row(s), 6.9 ms
+     {"operation": "grant", "role": "writer", "permission": "ALL", "resource": "database.class.Investigator"}
+
+[66] GRANT READ ON database.class.Investigator TO writer
+  -> OK, 1 row(s), 17.1 ms
+     {"operation": "grant", "role": "writer", "permission": "READ", "resource": "database.class.Investigator"}
+
+[67] GRANT CREATE ON database.class.Investigator TO writer
+  -> OK, 1 row(s), 47.1 ms
+     {"operation": "grant", "role": "writer", "permission": "CREATE", "resource": "database.class.Investigator"}
+
+[68] GRANT UPDATE ON database.class.Investigator TO writer
+  -> OK, 1 row(s), 10.9 ms
+     {"operation": "grant", "role": "writer", "permission": "UPDATE", "resource": "database.class.Investigator"}
+
+[69] REVOKE ALL ON database.class.RiskRule FROM writer
+  -> OK, 1 row(s), 5.3 ms
+     {"operation": "grant", "role": "writer", "permission": "ALL", "resource": "database.class.RiskRule"}
+
+[70] GRANT READ ON database.class.RiskRule TO writer
+  -> OK, 1 row(s), 5.8 ms
+     {"operation": "grant", "role": "writer", "permission": "READ", "resource": "database.class.RiskRule"}
+
+[71] GRANT CREATE ON database.class.RiskRule TO writer
+  -> OK, 1 row(s), 16.3 ms
+     {"operation": "grant", "role": "writer", "permission": "CREATE", "resource": "database.class.RiskRule"}
+
+[72] GRANT UPDATE ON database.class.RiskRule TO writer
+  -> OK, 1 row(s), 15.4 ms
+     {"operation": "grant", "role": "writer", "permission": "UPDATE", "resource": "database.class.RiskRule"}
+
+[73] REVOKE ALL ON database.class.ApplicationUser FROM writer
+  -> OK, 1 row(s), 12.5 ms
+     {"operation": "grant", "role": "writer", "permission": "ALL", "resource": "database.class.ApplicationUser"}
+
+[74] GRANT READ ON database.class.ApplicationUser TO writer
+  -> OK, 1 row(s), 42.3 ms
+     {"operation": "grant", "role": "writer", "permission": "READ", "resource": "database.class.ApplicationUser"}
+
+[75] GRANT CREATE ON database.class.ApplicationUser TO writer
+  -> OK, 1 row(s), 10.6 ms
+     {"operation": "grant", "role": "writer", "permission": "CREATE", "resource": "database.class.ApplicationUser"}
+
+[76] GRANT UPDATE ON database.class.ApplicationUser TO writer
+  -> OK, 1 row(s), 5.0 ms
+     {"operation": "grant", "role": "writer", "permission": "UPDATE", "resource": "database.class.ApplicationUser"}
+
+[77] REVOKE ALL ON database.class.GENERATED_ALERT FROM writer
+  -> OK, 1 row(s), 6.6 ms
+     {"operation": "grant", "role": "writer", "permission": "ALL", "resource": "database.class.GENERATED_ALERT"}
+
+[78] GRANT READ ON database.class.GENERATED_ALERT TO writer
+  -> OK, 1 row(s), 5.6 ms
+     {"operation": "grant", "role": "writer", "permission": "READ", "resource": "database.class.GENERATED_ALERT"}
+
+[79] GRANT CREATE ON database.class.GENERATED_ALERT TO writer
+  -> OK, 1 row(s), 6.1 ms
+     {"operation": "grant", "role": "writer", "permission": "CREATE", "resource": "database.class.GENERATED_ALERT"}
+
+[80] REVOKE ALL ON database.class.INVESTIGATED_IN FROM writer
+  -> OK, 1 row(s), 13.2 ms
+     {"operation": "grant", "role": "writer", "permission": "ALL", "resource": "database.class.INVESTIGATED_IN"}
+
+[81] GRANT READ ON database.class.INVESTIGATED_IN TO writer
+  -> OK, 1 row(s), 7.3 ms
+     {"operation": "grant", "role": "writer", "permission": "READ", "resource": "database.class.INVESTIGATED_IN"}
+
+[82] GRANT CREATE ON database.class.INVESTIGATED_IN TO writer
+  -> OK, 1 row(s), 6.3 ms
+     {"operation": "grant", "role": "writer", "permission": "CREATE", "resource": "database.class.INVESTIGATED_IN"}
+
+[83] REVOKE ALL ON database.class.CONTAINS_EVIDENCE FROM writer
+  -> OK, 1 row(s), 17.4 ms
+     {"operation": "grant", "role": "writer", "permission": "ALL", "resource": "database.class.CONTAINS_EVIDENCE"}
+
+[84] GRANT READ ON database.class.CONTAINS_EVIDENCE TO writer
+  -> OK, 1 row(s), 6.1 ms
+     {"operation": "grant", "role": "writer", "permission": "READ", "resource": "database.class.CONTAINS_EVIDENCE"}
+
+[85] GRANT CREATE ON database.class.CONTAINS_EVIDENCE TO writer
+  -> OK, 1 row(s), 5.2 ms
+     {"operation": "grant", "role": "writer", "permission": "CREATE", "resource": "database.class.CONTAINS_EVIDENCE"}
+
+## Proof: payments and evidence are safe from the backend's account
+[86] (as gs_app) UPDATE Transaction SET amount = 1 WHERE transactionId = 'DEMO-T1'
+  -> OK, rejected as expected: HTTP 500: com.orientechnologies.orient.core.exception.OValidationException: The field 'Transaction.amount' is immutable and cannot be altered. Field value is: 1	DB name="graphsentinel"	Error Code="4"
+
+[87] (as gs_app) DELETE VERTEX Transaction WHERE transactionId = 'DEMO-T1'
+  -> OK, rejected as expected: HTTP 401: com.orientechnologies.orient.core.exception.OSecurityAccessException: User 'gs_app' does not have permission to execute the operation 'Delete' against the resource: ResourceGeneric [name=CLASS, legacyName=database.class].INITIATED	DB name="graphsentinel"
+
+[88] (as gs_app) TRUNCATE CLASS Evidence UNSAFE
+  -> OK, rejected as expected: HTTP 401: com.orientechnologies.orient.core.exception.OSecurityAccessException: User 'gs_app' does not have permission to execute the operation 'Delete' against the resource: ResourceGeneric [name=CLASS, legacyName=database.class].Evidence	DB name="graphsentinel"
+
+[89] (as gs_app) UPDATE Account SET riskScore = riskScore WHERE accountId = 'DEMO-A1'
+  -> OK, 1 row(s), 5.7 ms
+     {"count": 1}
 
 ## Hide logins and sessions from the read-only account
-[14] REVOKE ALL ON database.class.ApplicationUser FROM reader
-  -> OK, 1 row(s), 3.4 ms
+[90] REVOKE ALL ON database.class.ApplicationUser FROM reader
+  -> OK, 1 row(s), 9.6 ms
      {"operation": "grant", "role": "reader", "permission": "ALL", "resource": "database.class.ApplicationUser"}
 
-[15] REVOKE ALL ON database.class.UserSession FROM reader
-  -> OK, 1 row(s), 27.5 ms
+[91] REVOKE ALL ON database.class.UserSession FROM reader
+  -> OK, 1 row(s), 5.9 ms
      {"operation": "grant", "role": "reader", "permission": "ALL", "resource": "database.class.UserSession"}
 
+## Make the read-only account fast
+[92] ALTER ROLE reader SET POLICY default_31 ON database.class.*
+  -> OK, 1 row(s), 6.9 ms
+     {"operation": "ADD POLICY", "name": "reader", "resource": "database.class.*", "policyName": "default_31", "result": "OK"}
+
 ## Proof: the read-only account reads business data, sees no logins and changes nothing
-[16] (as gs_reader) SELECT count(*) AS customers FROM Customer
-  -> OK, 1 row(s), 18.4 ms
+[93] (as gs_reader) SELECT count(*) AS customers FROM Customer
+  -> OK, 1 row(s), 12.1 ms
      {"customers": 1204}
 
-[17] (as gs_reader) SELECT FROM ApplicationUser
-  -> OK, 0 row(s), 27.0 ms
+[94] (as gs_reader) SELECT FROM ApplicationUser
+  -> OK, 0 row(s), 46.2 ms
 
-[18] (as gs_reader) INSERT INTO AuditEvent SET eventId = uuid(), eventType = 'SECURITY_CHECK', actor = 'gs_reader', occurredAt = sysdate()
+[95] (as gs_reader) INSERT INTO AuditEvent SET eventId = uuid(), eventType = 'SECURITY_CHECK', actor = 'gs_reader', occurredAt = sysdate()
   -> OK, rejected as expected: HTTP 401: com.orientechnologies.orient.core.exception.OSecurityAccessException: User 'gs_reader' does not have permission to execute the operation 'Create' against the resource: ResourceGeneric [name=CLASS, legacyName=database.class].AuditEvent	DB name="graphsentinel"
 
-[19] (as gs_reader) GRANT READ ON database.class.ApplicationUser TO reader
+[96] (as gs_reader) UPDATE Customer SET fullName = fullName WHERE customerId = 'DEMO-C1'
+  -> OK, rejected as expected: HTTP 401: com.orientechnologies.orient.core.exception.OSecurityAccessException: User 'gs_reader' does not have permission to execute the operation 'Update' against the resource: ResourceGeneric [name=CLASS, legacyName=database.class].Customer	DB name="graphsentinel"
+
+[97] (as gs_reader) DELETE VERTEX Customer WHERE customerId = 'DEMO-C1'
+  -> OK, rejected as expected: HTTP 401: com.orientechnologies.orient.core.exception.OSecurityAccessException: User 'gs_reader' does not have permission to execute the operation 'Delete' against the resource: ResourceGeneric [name=CLASS, legacyName=database.class].OWNS	DB name="graphsentinel"
+
+[98] (as gs_reader) GRANT READ ON database.class.ApplicationUser TO reader
   -> OK, rejected as expected: HTTP 401: com.orientechnologies.orient.core.exception.OSecurityAccessException: User 'gs_reader' does not have permission to execute the operation 'Read' against the resource: ResourceGeneric [name=CLUSTER, legacyName=database.cluster].orole	DB name="graphsentinel"
 
 ## A role of our own, with inheritance
-[20] DELETE FROM OUser WHERE name = 'gs_demo'
-  -> OK, 1 row(s), 13.3 ms
+[99] DELETE FROM OUser WHERE name = 'gs_demo'
+  -> OK, 1 row(s), 11.0 ms
      {"count": 0}
 
-[21] DELETE FROM ORole WHERE name = 'demo_role'
-  -> OK, 1 row(s), 15.7 ms
+[100] DELETE FROM ORole WHERE name = 'demo_role'
+  -> OK, 1 row(s), 5.1 ms
      {"count": 0}
 
-[22] DELETE FROM OSecurityPolicy WHERE name IN ['demo_high_risk_only', 'demo_hidden']
-  -> OK, 1 row(s), 5.3 ms
+[101] DELETE FROM OSecurityPolicy WHERE name IN ['demo_high_risk_only', 'demo_hidden']
+  -> OK, 1 row(s), 8.9 ms
      {"count": 0}
 
-[23] DELETE VERTEX Merchant WHERE merchantId IN ['DEMO-SEC-1', 'DEMO-SEC-2']
-  -> OK, 1 row(s), 27.1 ms
+[102] DELETE VERTEX Merchant WHERE merchantId IN ['DEMO-SEC-1', 'DEMO-SEC-2']
+  -> OK, 1 row(s), 28.8 ms
      {"count": 0}
 
-[24] CREATE VERTEX Merchant SET merchantId = 'DEMO-SEC-1', merchantName = 'Security Demo 1', category = 'GROCERY', country = 'US', riskCategory = 'LOW', status = 'ACTIVE'
-  -> OK, 1 row(s), 5.5 ms
-     {"@rid": "#50:17", "@class": "Merchant", "merchantId": "DEMO-SEC-1", "merchantName": "Security Demo 1", "category": "GROCERY", "country": "US", "riskCategory": "LOW", "status": "ACTIVE"}
+[103] CREATE VERTEX Merchant SET merchantId = 'DEMO-SEC-1', merchantName = 'Security Demo 1', category = 'GROCERY', country = 'US', riskCategory = 'LOW', status = 'ACTIVE'
+  -> OK, 1 row(s), 12.4 ms
+     {"@rid": "#54:16", "@class": "Merchant", "merchantId": "DEMO-SEC-1", "merchantName": "Security Demo 1", "category": "GROCERY", "country": "US", "riskCategory": "LOW", "status": "ACTIVE"}
 
-[25] CREATE VERTEX Merchant SET merchantId = 'DEMO-SEC-2', merchantName = 'Security Demo 2', category = 'GAMING', country = 'US', riskCategory = 'HIGH', status = 'ACTIVE'
-  -> OK, 1 row(s), 3.8 ms
-     {"@rid": "#51:17", "@class": "Merchant", "merchantId": "DEMO-SEC-2", "merchantName": "Security Demo 2", "category": "GAMING", "country": "US", "riskCategory": "HIGH", "status": "ACTIVE"}
+[104] CREATE VERTEX Merchant SET merchantId = 'DEMO-SEC-2', merchantName = 'Security Demo 2', category = 'GAMING', country = 'US', riskCategory = 'HIGH', status = 'ACTIVE'
+  -> OK, 1 row(s), 14.7 ms
+     {"@rid": "#55:16", "@class": "Merchant", "merchantId": "DEMO-SEC-2", "merchantName": "Security Demo 2", "category": "GAMING", "country": "US", "riskCategory": "HIGH", "status": "ACTIVE"}
 
-[26] INSERT INTO ORole SET name = 'demo_role', mode = 0, inheritedRole = (SELECT FROM ORole WHERE name = 'reader')
-  -> OK, 1 row(s), 5.0 ms
-     {"@rid": "#5:3", "@class": "ORole", "name": "demo_role", "mode": 0, "inheritedRole": "#5:1"}
+[105] INSERT INTO ORole SET name = 'demo_role', mode = 0, inheritedRole = (SELECT FROM ORole WHERE name = 'reader')
+  -> OK, 1 row(s), 19.7 ms
+     {"@rid": "#5:6", "@class": "ORole", "name": "demo_role", "mode": 0, "inheritedRole": "#5:1"}
 
-[27] GRANT READ ON database.class.Merchant TO demo_role
-  -> OK, 1 row(s), 19.6 ms
+[106] GRANT READ ON database.class.Merchant TO demo_role
+  -> OK, 1 row(s), 7.0 ms
      {"operation": "grant", "role": "demo_role", "permission": "READ", "resource": "database.class.Merchant"}
 
-[28] CREATE USER gs_demo IDENTIFIED BY '${ORIENTDB_READER_PASSWORD}' ROLE demo_role
-  -> OK, 1 row(s), 22.9 ms
-     {"@rid": "#6:7", "@class": "OUser", "name": "gs_demo", "status": "ACTIVE", "roles": ["#5:3"]}
+[107] CREATE USER gs_demo IDENTIFIED BY '${ORIENTDB_READER_PASSWORD}' ROLE demo_role
+  -> OK, 1 row(s), 59.3 ms
+     {"@rid": "#6:10", "@class": "OUser", "name": "gs_demo", "status": "ACTIVE", "roles": ["#5:6"]}
 
 ## Row-level security: the role sees only high-risk merchants
-[29] CREATE SECURITY POLICY demo_high_risk_only SET READ = (riskCategory = 'HIGH')
-  -> OK, 1 row(s), 25.5 ms
+[108] CREATE SECURITY POLICY demo_high_risk_only SET READ = (riskCategory = 'HIGH')
+  -> OK, 1 row(s), 7.6 ms
      {"operation": "create security policy", "name": "demo_high_risk_only"}
 
-[30] ALTER ROLE demo_role SET POLICY demo_high_risk_only ON database.class.Merchant
-  -> OK, 1 row(s), 30.3 ms
+[109] ALTER ROLE demo_role SET POLICY demo_high_risk_only ON database.class.Merchant
+  -> OK, 1 row(s), 13.8 ms
      {"operation": "ADD POLICY", "name": "demo_role", "resource": "database.class.Merchant", "policyName": "demo_high_risk_only", "result": "OK"}
 
-[31] (as gs_reader) SELECT merchantId, country FROM Merchant WHERE merchantId LIKE 'DEMO-SEC-%'
-  -> OK, 2 row(s), 8.2 ms
+[110] (as gs_reader) SELECT merchantId, country FROM Merchant WHERE merchantId LIKE 'DEMO-SEC-%'
+  -> OK, 2 row(s), 10.3 ms
      {"merchantId": "DEMO-SEC-1", "country": "US"}
      {"merchantId": "DEMO-SEC-2", "country": "US"}
 
-[32] (as gs_demo) SELECT merchantId, country FROM Merchant WHERE merchantId LIKE 'DEMO-SEC-%'
-  -> OK, 1 row(s), 14.0 ms
+[111] (as gs_demo) SELECT merchantId, country FROM Merchant WHERE merchantId LIKE 'DEMO-SEC-%'
+  -> OK, 1 row(s), 88.0 ms
      {"merchantId": "DEMO-SEC-2", "country": "US"}
 
 ## Column-level security: the role cannot see one property
-[33] CREATE SECURITY POLICY demo_hidden SET READ = (1 = 2)
-  -> OK, 1 row(s), 7.1 ms
+[112] CREATE SECURITY POLICY demo_hidden SET READ = (1 = 2)
+  -> OK, 1 row(s), 10.4 ms
      {"operation": "create security policy", "name": "demo_hidden"}
 
-[34] ALTER ROLE demo_role SET POLICY demo_hidden ON database.class.Merchant.country
-  -> OK, 1 row(s), 4.8 ms
+[113] ALTER ROLE demo_role SET POLICY demo_hidden ON database.class.Merchant.country
+  -> OK, 1 row(s), 9.5 ms
      {"operation": "ADD POLICY", "name": "demo_role", "resource": "database.class.Merchant.country", "policyName": "demo_hidden", "result": "OK"}
 
-[35] (as gs_demo) SELECT merchantId, country FROM Merchant WHERE merchantId LIKE 'DEMO-SEC-%'
-  -> OK, 1 row(s), 11.6 ms
+[114] (as gs_demo) SELECT merchantId, country FROM Merchant WHERE merchantId LIKE 'DEMO-SEC-%'
+  -> OK, 1 row(s), 20.5 ms
      {"merchantId": "DEMO-SEC-2", "country": null}
 
 ## Remove the demonstration
-[36] DROP USER gs_demo
-  -> OK, 1 row(s), 14.3 ms
+[115] DROP USER gs_demo
+  -> OK, 1 row(s), 4.6 ms
      {"count": 1}
 
-[37] DELETE FROM ORole WHERE name = 'demo_role'
-  -> OK, 1 row(s), 3.5 ms
+[116] DELETE FROM ORole WHERE name = 'demo_role'
+  -> OK, 1 row(s), 3.9 ms
      {"count": 1}
 
-[38] DELETE FROM OSecurityPolicy WHERE name IN ['demo_high_risk_only', 'demo_hidden']
-  -> OK, 1 row(s), 26.1 ms
+[117] DELETE FROM OSecurityPolicy WHERE name IN ['demo_high_risk_only', 'demo_hidden']
+  -> OK, 1 row(s), 8.1 ms
      {"count": 2}
 
-[39] DELETE VERTEX Merchant WHERE merchantId IN ['DEMO-SEC-1', 'DEMO-SEC-2']
-  -> OK, 1 row(s), 4.2 ms
+[118] DELETE VERTEX Merchant WHERE merchantId IN ['DEMO-SEC-1', 'DEMO-SEC-2']
+  -> OK, 1 row(s), 26.7 ms
      {"count": 2}
 
 ## Accounts and roles that remain
-[40] SELECT name, status, roles.name AS roles FROM OUser ORDER BY name
-  -> OK, 3 row(s), 3.0 ms
+[119] SELECT name, status, roles.name AS roles FROM OUser ORDER BY name
+  -> OK, 3 row(s), 7.9 ms
      {"name": "admin", "status": "ACTIVE", "roles": ["admin"]}
      {"name": "gs_app", "status": "ACTIVE", "roles": ["writer"]}
      {"name": "gs_reader", "status": "ACTIVE", "roles": ["reader"]}
 
-[41] SELECT name, inheritedRole.name AS inherits, rules FROM ORole ORDER BY name
-  -> OK, 3 row(s), 5.8 ms
+[120] SELECT name, inheritedRole.name AS inherits, rules FROM ORole ORDER BY name
+  -> OK, 3 row(s), 15.1 ms
      {"name": "admin", "inherits": null, "rules": {"database": 31, "database.function": 31, "database.schema": 31, "database.command.gremlin": 31, "*": 31, "database.bypassRestricted": 31, "database.systemclusters": 31, "database.command": 31, "database.cluster": 31, "database.class": 31}}
      {"name": "reader", "inherits": null, "rules": {"database.cluster.internal": 2, "database.class.applicationuser": 0, "database.class.ouser": 0, "database.systemclusters": 0, "database.hook.record": 2, "database.cluster.orole": 0, "database": 2, "database.function": 2, "database.schema": 2, "database.class.usersession": 0, "database.cluster.ouser": 0, "database.cluster": 2, "database.command": 2, "d
-     {"name": "writer", "inherits": null, "rules": {"database.class.osecuritypolicy": 0, "database.cluster.internal": 2, "database.class.oschedule": 2, "database.class.osequence": 2, "database.class.ouser": 2, "database.class.orole": 0, "database.class.osecurityresource": 2, "database.systemclusters": 0, "database.hook.record": 31, "database": 2, "database.function": 2, "database.schema": 7, "database.
+     {"name": "writer", "inherits": null, "rules": {"database.class.osecuritypolicy": 0, "database.cluster.internal": 2, "database.class.applicationuser": 7, "database.class.generated_alert": 3, "database.class.account": 6, "database.class.oschedule": 2, "database.class.uses_device": 2, "database.class.evidence": 7, "database.class.osecurityresource": 2, "database.class.orole": 0, "database.class.inves
 
 ===== 13_security_and_roles.sql: PASSED

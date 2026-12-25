@@ -239,11 +239,11 @@ async function build() {
   model(null);
   text("Click a class to look inside", 9.6, 1.9, 2.8, 0.7, { fontSize: 18, bold: true });
   text("The map shows the main links.", 9.6, 6.05, 2.9, 0.3, { fontSize: 13, color: MUTED });
-  [["10", "vertex classes"], ["13", "edge classes"], ["6", "document classes"], ["50", "indexes"]].forEach(([n, name], i) => { text(n, 9.6, 2.65 + i * 0.82, 0.95, 0.7, { fontSize: 32, bold: true, color: GREEN, valign: "middle" }); text(name, 10.6, 2.65 + i * 0.82, 1.95, 0.7, { fontSize: 16, valign: "middle" }); });
+  [["10", "vertex classes"], ["13", "edge classes"], ["6", "document classes"], ["51", "indexes"]].forEach(([n, name], i) => { text(n, 9.6, 2.65 + i * 0.82, 0.95, 0.7, { fontSize: 32, bold: true, color: GREEN, valign: "middle" }); text(name, 10.6, 2.65 + i * 0.82, 1.95, 0.7, { fontSize: 16, valign: "middle" }); });
 
   add("gate", "The database itself refuses invalid data", speaker(1, 45, "The rules are in the schema, so they apply to every program that writes. We tried six writes in our scripts.\n\n(Click for each one.) The first is valid and is stored. A negative amount is refused. An unknown risk category is refused. A customer cannot own a phone, only an account. The same ownership cannot be recorded twice. And a customer ID can never change."), { part: 1 });
   shape(S.rect, 6.0, 1.65, 1.55, 4.95, { fill: { color: GREEN } }); icon("lock", "white", 6.775, 3.6, 0.6); text("Schema", 6.0, 4.0, 1.55, 0.4, { fontSize: 18, bold: true, color: PAPER, align: "center" });
-  [["Transfer of 100 from Dan to Ana", "Stored", "All rules are met"], ["Amount of minus 5", "Refused", "MIN 0"], ["Risk category EXTREME", "Refused", "REGEXP: four known values"], ["Customer owns a phone", "Refused", "OWNS ends at an account"], ["Same ownership a second time", "Refused", "Unique index on both ends"], ["Change the ID of a customer", "Refused", "READONLY"]].forEach(([attempt, result, why], i) => {
+  [["Transfer of 100 from Dan to Ana", "Stored", "All rules are met"], ["Amount of minus 5", "Refused", "MIN 0.01"], ["Risk category EXTREME", "Refused", "REGEXP: four known values"], ["Customer owns a phone", "Refused", "OWNS ends at an account"], ["Same ownership a second time", "Refused", "Unique index on both ends"], ["Change the ID of a customer", "Refused", "READONLY"]].forEach(([attempt, result, why], i) => {
     const y = 2.0 + i * 0.86, ok = i === 0;
     text(attempt, 0.7, y - 0.25, 4.1, 0.5, { fontSize: 17, valign: "middle", objectName: `Try ${i}` });
     line(4.75, y, ok ? 8.05 : 5.95, y, { color: ok ? GREEN : RED, width: 4, beginArrowType: "oval", endArrowType: ok ? "triangle" : "none" }, `Try line ${i}`);

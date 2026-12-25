@@ -40,4 +40,4 @@ Or change them in PowerPoint on slides 1, 2, 7, 12, 17 and 23 and in the notes. 
 - **Does it catch real fraud?** Not tested. The data is invented, and we planted the cases ourselves.
 - **Who decided the points?** We did, by judgement. The next step would be to learn them from decided cases.
 - **Why not only a relational database?** It can answer these questions. The graph makes paths of unknown length easier to ask for, and the records already store their links.
-- **What if the backend's database password is stolen?** The account cannot change the schema, the roles or the audit log, but it can read and change the business data.
+- **What if the backend's database password is stolen?** The thief could read the business data and change some fields, such as a customer's name or a balance. A changed balance no longer matches its payments, and our validation script finds it. The account cannot change past payments, delete evidence, or touch the schema, the roles or the audit log.

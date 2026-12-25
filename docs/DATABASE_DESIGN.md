@@ -41,6 +41,8 @@ classDiagram
 
 `GraphEntity` and `Relationship` are abstract. All 10 vertex classes extend the first and all 13 edge classes extend the second, so `SELECT FROM Relationship` reads every business edge at once.
 
+Two more abstract classes group vertex classes by what may happen to them: `MoneyReceiver` (Account, Merchant) and `RiskSubject` (Customer, Account, Transaction). `RECEIVED_BY` may only end at the first, and `GENERATED_ALERT` may only start at the second.
+
 ## Vertex classes
 
 | Class | Unique keys | Main constraints |
@@ -100,7 +102,7 @@ The brief defines `RECEIVED_BY` as Transaction to Account. Here it may also end 
 
 ## Indexes
 
-- 35 unique indexes: 22 on business keys, 13 on edge pairs.
+- 36 unique indexes: 23 on business keys, 13 on edge pairs.
 - 15 non-unique indexes for filters and sorting, including the composite `(transactionStatus, timestamp)`.
 - Traversal needs none of them. An index finds the starting vertex; from there OrientDB follows stored links.
 

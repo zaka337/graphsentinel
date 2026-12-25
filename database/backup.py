@@ -142,8 +142,12 @@ def export(env: dict[str, str]) -> None:
     with urllib.request.urlopen(urllib.request.Request(f"{client.url}/export/{name}", headers=client.headers),
                                 timeout=300) as answer, target.open("wb") as file:
         shutil.copyfileobj(answer, file)
-    with gzip.open(target) as file:
-        records = len(json.load(file)["records"])
+    # OrientDB 3.2.58 separates the records with two commas, which is not valid JSON.
+    with gzip.open(target, "rt", encoding="utf-8") as file:
+        text = re.sub(r'\},,+\{"@type"', '},{"@type"', file.read())
+    records = len(json.loads(text)["records"])
+    with gzip.open(target, "wt", encoding="utf-8") as file:
+        file.write(text)
     print(f"{target.relative_to(ROOT.parent)}: {records} records, {target.stat().st_size / 1e6:.1f} MB, "
           f"{time.perf_counter() - started:.1f} s")
 

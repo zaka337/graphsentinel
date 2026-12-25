@@ -25,13 +25,26 @@ A test sends every restricted request as every role. Another test fails when som
 
 | Account | Used by | Cannot |
 |---|---|---|
-| `gs_app` (writer) | Backend | Change the schema, read database accounts, change roles, alter or delete audit events |
+| `gs_app` (writer) | Backend | Change the schema, read database accounts, change roles, alter or delete audit events, create or delete customers, accounts and transactions, change an amount, delete alerts, cases or evidence |
 | `gs_reader` (reader) | Database Intelligence Lab | Change anything, see logins or sessions |
 | `admin`, `root` | Setup, maintenance, Studio | Never used by the application |
 
 ### Finding: the default role `writer` can give itself every right
 
 In OrientDB 3.2.58, an account with the built-in role `writer` may run `GRANT ALL ON database.systemclusters TO writer`. Afterwards it can read all database accounts. The backend never sends such a command, but a stolen `gs_app` password would have been enough. Script 13 hides roles and policies from `writer`, and the same command is now refused. The script and the tests check this as `gs_app` itself.
+
+### Finding: the backend's account could rewrite the money
+
+A review on 26 December 2026 tried twelve harmful statements on a copy of the database, and all twelve were accepted. With the backend's account it was possible to change the amount of a past transaction, delete evidence and set a balance. The application never does this, but someone who had taken over the backend could have hidden a fraud.
+
+- The account now has only the rights the backend uses. It may write risk scores to customers, accounts and transactions, but not create or delete them.
+- Amount, currency, type and time of a transaction are `READONLY` for everybody.
+- An account's opening balance is `READONLY` as well. A balance changed behind the application's back therefore no longer matches its transactions, and script 15 lists it.
+- It could also create new classes: OrientDB answered with an error, but the class existed afterwards. The role now only reads the schema.
+
+It can still change other fields of these records, such as a customer's name, a balance or a transaction's status. A security policy that refuses a change of the balance worked, but OrientDB evaluated it for every record it read, and queries took up to 80 times longer. It was removed.
+
+The same measurement showed that the read-only account of the Lab had always been this slow, because of the policy that OrientDB gives its role by default. Script 13 replaces that policy. The transfer partners of all accounts now take 0.12 s instead of 6.1 s, and the account still can only read.
 
 ### A rule on one class replaces the general rule
 
@@ -57,6 +70,7 @@ In OrientDB 3.2.58, an account with the built-in role `writer` may run `GRANT AL
 
 ## Limits
 
+- With its password, someone could list the users' e-mail addresses through an index (`SELECT FROM index:ApplicationUser.email`) as `gs_reader`. Names, password hashes and sessions stay hidden, and the Lab runs only its own fixed queries.
 - The connection between backend and database, and the site itself, use plain HTTP. That is acceptable only on one machine.
 - Rate limits are kept in memory for one backend process. Behind the frontend, the limit per address is shared by all users, unless `CLIENT_ADDRESS_HEADER` names a header that a trusted proxy sets.
 - There is no second factor and no password reset by e-mail. An administrator sets a new password.

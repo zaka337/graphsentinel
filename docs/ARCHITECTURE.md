@@ -79,7 +79,7 @@ Execution time is measured in the backend and includes the HTTP request. The pla
 |---|---|---|
 | `root` (server) | all | Setup scripts and Studio only |
 | `admin` | admin | Schema changes and maintenance |
-| `gs_app` | writer | Backend. Tested: cannot change the schema, roles or its own rights, read `OUser`, or alter and delete audit events |
+| `gs_app` | writer | Backend. Tested: cannot change the schema, roles or its own rights, read `OUser`, alter or delete audit events, or rewrite past payments and delete evidence |
 | `gs_reader` | reader | Database Intelligence Lab. Tested: cannot insert, change or delete, and sees no logins or sessions |
 
 Running the Lab through `gs_reader` means the database itself refuses a write, even if the application had a bug.

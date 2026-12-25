@@ -4,6 +4,8 @@ import { heading, state } from "./people";
 
 /** The canvas has no elements to click, so Cytoscape is asked where a record is drawn, once it has stopped moving. */
 async function spot(page: Page, record: string) {
+  // A click at a position would only end the opening animation while that still covers the page.
+  await expect(page.locator(".opening")).toBeHidden();
   await expect(page.locator("[data-ready]")).toBeVisible();
   const read = () =>
     page.evaluate((id) => {

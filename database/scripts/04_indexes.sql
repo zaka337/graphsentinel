@@ -5,6 +5,8 @@
 -- @title Unique business keys
 CREATE INDEX Customer.customerId IF NOT EXISTS UNIQUE;
 CREATE INDEX Customer.email IF NOT EXISTS UNIQUE;
+-- One person is one customer: a second registration with the same national ID is refused.
+CREATE INDEX Customer.nationalIdReference IF NOT EXISTS UNIQUE;
 CREATE INDEX Account.accountId IF NOT EXISTS UNIQUE;
 CREATE INDEX Account.accountNumber IF NOT EXISTS UNIQUE;
 CREATE INDEX Transaction.transactionId IF NOT EXISTS UNIQUE;

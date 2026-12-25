@@ -165,7 +165,7 @@ CREATE PROPERTY BenchmarkRun.results IF NOT EXISTS EMBEDDEDLIST;
 -- @title Edge endpoints
 -- Purpose: typing 'out' and 'in' makes the database itself refuse an edge between the wrong classes.
 -- RECEIVED_BY ends at an Account (transfer) or a Merchant (payment); GENERATED_ALERT starts at a
--- Customer, Account or Transaction. Both therefore use the common base class.
+-- Customer, Account or Transaction. Both are narrowed to exactly these classes further below.
 CREATE PROPERTY OWNS.out IF NOT EXISTS LINK Customer (MANDATORY TRUE, NOTNULL TRUE);
 CREATE PROPERTY OWNS.in IF NOT EXISTS LINK Account (MANDATORY TRUE, NOTNULL TRUE);
 CREATE PROPERTY INITIATED.out IF NOT EXISTS LINK Account (MANDATORY TRUE, NOTNULL TRUE);
@@ -207,6 +207,22 @@ CREATE PROPERTY USES_DEVICE.firstUsedAt IF NOT EXISTS DATETIME;
 CREATE PROPERTY USES_DEVICE.lastUsedAt IF NOT EXISTS DATETIME;
 CREATE PROPERTY ACCESSED_FROM.firstAccessAt IF NOT EXISTS DATETIME;
 CREATE PROPERTY ACCESSED_FROM.lastAccessAt IF NOT EXISTS DATETIME;
+
+-- @title Stricter rules, added after a review (ALTER PROPERTY)
+-- CREATE ... IF NOT EXISTS leaves an existing property as it is. ALTER also updates a database that is in use.
+-- READONLY: what happened cannot be rewritten, not even by an administrator's UPDATE.
+ALTER PROPERTY Transaction.amount MIN 0.01;
+ALTER PROPERTY Transaction.amount READONLY true;
+ALTER PROPERTY Transaction.currency READONLY true;
+ALTER PROPERTY Transaction.transactionType READONLY true;
+ALTER PROPERTY Transaction.timestamp READONLY true;
+ALTER PROPERTY Transaction.currency REGEXP '[A-Z]{3}';
+ALTER PROPERTY Account.openingBalance READONLY true;
+ALTER PROPERTY Account.currency REGEXP '[A-Z]{3}';
+ALTER PROPERTY Customer.email REGEXP '[^@ ]+@[^@ ]+[.][^@ ]+';
+ALTER PROPERTY RECEIVED_BY.in LINKEDCLASS MoneyReceiver;
+ALTER PROPERTY GENERATED_ALERT.out LINKEDCLASS RiskSubject;
+ALTER PROPERTY RiskAssessment.subject LINKEDCLASS RiskSubject;
 
 -- @title ALTER PROPERTY and DROP PROPERTY on a temporary property
 CREATE PROPERTY Customer.temporaryFlag IF NOT EXISTS STRING;

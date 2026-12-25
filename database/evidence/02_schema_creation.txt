@@ -2,133 +2,153 @@
 
 ## Abstract base classes
 [1] CREATE CLASS GraphEntity IF NOT EXISTS EXTENDS V ABSTRACT
-  -> OK, 0 row(s), 12.1 ms
+  -> OK, 0 row(s), 43.9 ms
 
 [2] CREATE CLASS Relationship IF NOT EXISTS EXTENDS E ABSTRACT
-  -> OK, 0 row(s), 16.0 ms
+  -> OK, 0 row(s), 17.6 ms
 
 ## Vertex classes: financial network
 [3] CREATE CLASS Customer IF NOT EXISTS EXTENDS GraphEntity
-  -> OK, 0 row(s), 14.6 ms
+  -> OK, 0 row(s), 15.7 ms
 
 [4] CREATE CLASS Account IF NOT EXISTS EXTENDS GraphEntity
-  -> OK, 0 row(s), 15.3 ms
+  -> OK, 0 row(s), 16.2 ms
 
 [5] CREATE CLASS Transaction IF NOT EXISTS EXTENDS GraphEntity
-  -> OK, 0 row(s), 15.4 ms
+  -> OK, 0 row(s), 15.9 ms
 
 [6] CREATE CLASS Merchant IF NOT EXISTS EXTENDS GraphEntity
-  -> OK, 0 row(s), 16.3 ms
+  -> OK, 0 row(s), 15.8 ms
 
 [7] CREATE CLASS Device IF NOT EXISTS EXTENDS GraphEntity
-  -> OK, 0 row(s), 15.3 ms
+  -> OK, 0 row(s), 14.9 ms
 
 [8] CREATE CLASS IPAddress IF NOT EXISTS EXTENDS GraphEntity
-  -> OK, 0 row(s), 16.5 ms
+  -> OK, 0 row(s), 16.1 ms
 
 ## Vertex classes: investigation workflow
 [9] CREATE CLASS Alert IF NOT EXISTS EXTENDS GraphEntity
-  -> OK, 0 row(s), 15.2 ms
+  -> OK, 0 row(s), 15.8 ms
 
 [10] CREATE CLASS Investigation IF NOT EXISTS EXTENDS GraphEntity
-  -> OK, 0 row(s), 15.6 ms
+  -> OK, 0 row(s), 15.9 ms
 
 [11] CREATE CLASS Investigator IF NOT EXISTS EXTENDS GraphEntity
-  -> OK, 0 row(s), 16.2 ms
+  -> OK, 0 row(s), 20.0 ms
 
 [12] CREATE CLASS Evidence IF NOT EXISTS EXTENDS GraphEntity
-  -> OK, 0 row(s), 14.8 ms
+  -> OK, 0 row(s), 15.8 ms
+
+## Two groups that cut across the vertex classes (multiple inheritance)
+[13] CREATE CLASS MoneyReceiver IF NOT EXISTS ABSTRACT
+  -> OK, 1 row(s), 26.6 ms
+     {"operation": "create class", "className": "MoneyReceiver", "abstract": true}
+
+[14] CREATE CLASS RiskSubject IF NOT EXISTS ABSTRACT
+  -> OK, 1 row(s), 10.3 ms
+     {"operation": "create class", "className": "RiskSubject", "abstract": true}
+
+[15] ALTER CLASS Account SUPERCLASSES GraphEntity, MoneyReceiver, RiskSubject
+  -> OK, 0 row(s), 7.9 ms
+
+[16] ALTER CLASS Merchant SUPERCLASSES GraphEntity, MoneyReceiver
+  -> OK, 0 row(s), 10.0 ms
+
+[17] ALTER CLASS Customer SUPERCLASSES GraphEntity, RiskSubject
+  -> OK, 0 row(s), 8.2 ms
+
+[18] ALTER CLASS Transaction SUPERCLASSES GraphEntity, RiskSubject
+  -> OK, 0 row(s), 11.1 ms
 
 ## Edge classes: ownership and money flow
-[13] CREATE CLASS OWNS IF NOT EXISTS EXTENDS Relationship
-  -> OK, 0 row(s), 14.8 ms
-
-[14] CREATE CLASS INITIATED IF NOT EXISTS EXTENDS Relationship
+[19] CREATE CLASS OWNS IF NOT EXISTS EXTENDS Relationship
   -> OK, 0 row(s), 2.5 ms
 
-[15] CREATE CLASS RECEIVED_BY IF NOT EXISTS EXTENDS Relationship
-  -> OK, 0 row(s), 13.1 ms
+[20] CREATE CLASS INITIATED IF NOT EXISTS EXTENDS Relationship
+  -> OK, 0 row(s), 2.9 ms
 
-[16] CREATE CLASS TRANSFERS_TO IF NOT EXISTS EXTENDS Relationship
-  -> OK, 0 row(s), 14.8 ms
+[21] CREATE CLASS RECEIVED_BY IF NOT EXISTS EXTENDS Relationship
+  -> OK, 0 row(s), 3.1 ms
 
-[17] CREATE CLASS PAYS IF NOT EXISTS EXTENDS Relationship
-  -> OK, 0 row(s), 15.4 ms
+[22] CREATE CLASS TRANSFERS_TO IF NOT EXISTS EXTENDS Relationship
+  -> OK, 0 row(s), 3.1 ms
+
+[23] CREATE CLASS PAYS IF NOT EXISTS EXTENDS Relationship
+  -> OK, 0 row(s), 3.0 ms
 
 ## Edge classes: access and association
-[18] CREATE CLASS USES_DEVICE IF NOT EXISTS EXTENDS Relationship
-  -> OK, 0 row(s), 15.3 ms
+[24] CREATE CLASS USES_DEVICE IF NOT EXISTS EXTENDS Relationship
+  -> OK, 0 row(s), 2.9 ms
 
-[19] CREATE CLASS ACCESSED_FROM IF NOT EXISTS EXTENDS Relationship
-  -> OK, 0 row(s), 2.2 ms
+[25] CREATE CLASS ACCESSED_FROM IF NOT EXISTS EXTENDS Relationship
+  -> OK, 0 row(s), 25.7 ms
 
-[20] CREATE CLASS LOCATED_AT IF NOT EXISTS EXTENDS Relationship
-  -> OK, 0 row(s), 2.2 ms
+[26] CREATE CLASS LOCATED_AT IF NOT EXISTS EXTENDS Relationship
+  -> OK, 0 row(s), 3.3 ms
 
-[21] CREATE CLASS ASSOCIATED_WITH IF NOT EXISTS EXTENDS Relationship
-  -> OK, 0 row(s), 27.4 ms
+[27] CREATE CLASS ASSOCIATED_WITH IF NOT EXISTS EXTENDS Relationship
+  -> OK, 0 row(s), 3.3 ms
 
 ## Edge classes: investigation workflow
-[22] CREATE CLASS GENERATED_ALERT IF NOT EXISTS EXTENDS Relationship
-  -> OK, 0 row(s), 15.7 ms
+[28] CREATE CLASS GENERATED_ALERT IF NOT EXISTS EXTENDS Relationship
+  -> OK, 0 row(s), 3.2 ms
 
-[23] CREATE CLASS INVESTIGATED_IN IF NOT EXISTS EXTENDS Relationship
-  -> OK, 0 row(s), 14.9 ms
+[29] CREATE CLASS INVESTIGATED_IN IF NOT EXISTS EXTENDS Relationship
+  -> OK, 0 row(s), 3.1 ms
 
-[24] CREATE CLASS ASSIGNED_TO IF NOT EXISTS EXTENDS Relationship
-  -> OK, 0 row(s), 14.9 ms
+[30] CREATE CLASS ASSIGNED_TO IF NOT EXISTS EXTENDS Relationship
+  -> OK, 0 row(s), 3.5 ms
 
-[25] CREATE CLASS CONTAINS_EVIDENCE IF NOT EXISTS EXTENDS Relationship
-  -> OK, 0 row(s), 15.4 ms
+[31] CREATE CLASS CONTAINS_EVIDENCE IF NOT EXISTS EXTENDS Relationship
+  -> OK, 0 row(s), 16.5 ms
 
 ## Document classes
-[26] CREATE CLASS ApplicationUser IF NOT EXISTS
-  -> OK, 0 row(s), 16.1 ms
+[32] CREATE CLASS ApplicationUser IF NOT EXISTS
+  -> OK, 0 row(s), 16.0 ms
 
-[27] CREATE CLASS UserSession IF NOT EXISTS
-  -> OK, 0 row(s), 14.9 ms
+[33] CREATE CLASS UserSession IF NOT EXISTS
+  -> OK, 0 row(s), 18.0 ms
 
-[28] CREATE CLASS AuditEvent IF NOT EXISTS
-  -> OK, 0 row(s), 15.6 ms
+[34] CREATE CLASS AuditEvent IF NOT EXISTS
+  -> OK, 0 row(s), 4.0 ms
 
-[29] CREATE CLASS RiskAssessment IF NOT EXISTS
-  -> OK, 0 row(s), 15.2 ms
+[35] CREATE CLASS RiskAssessment IF NOT EXISTS
+  -> OK, 0 row(s), 3.8 ms
 
-[30] CREATE CLASS RiskRule IF NOT EXISTS
-  -> OK, 0 row(s), 2.6 ms
+[36] CREATE CLASS RiskRule IF NOT EXISTS
+  -> OK, 0 row(s), 3.7 ms
 
-[31] CREATE CLASS BenchmarkRun IF NOT EXISTS
-  -> OK, 1 row(s), 440.6 ms
-     {"operation": "create class", "className": "BenchmarkRun"}
+[37] CREATE CLASS BenchmarkRun IF NOT EXISTS
+  -> OK, 0 row(s), 4.5 ms
 
 ## ALTER CLASS and DROP CLASS on a scratch class
-[32] DROP CLASS SchemaDemo IF EXISTS UNSAFE
-  -> OK, 0 row(s), 23.0 ms
+[38] DROP CLASS SchemaDemo IF EXISTS UNSAFE
+  -> OK, 0 row(s), 3.5 ms
 
-[33] DROP CLASS SchemaDemoRenamed IF EXISTS UNSAFE
-  -> OK, 0 row(s), 15.6 ms
+[39] DROP CLASS SchemaDemoRenamed IF EXISTS UNSAFE
+  -> OK, 0 row(s), 3.0 ms
 
-[34] CREATE CLASS SchemaDemo EXTENDS GraphEntity
-  -> OK, 1 row(s), 457.9 ms
+[40] CREATE CLASS SchemaDemo EXTENDS GraphEntity
+  -> OK, 1 row(s), 623.5 ms
      {"operation": "create class", "className": "SchemaDemo"}
 
-[35] ALTER CLASS SchemaDemo NAME SchemaDemoRenamed
-  -> OK, 0 row(s), 67.2 ms
+[41] ALTER CLASS SchemaDemo NAME SchemaDemoRenamed
+  -> OK, 0 row(s), 111.0 ms
 
-[36] ALTER CLASS SchemaDemoRenamed CUSTOM purpose = 'ALTER CLASS demonstration'
-  -> OK, 0 row(s), 29.6 ms
+[42] ALTER CLASS SchemaDemoRenamed CUSTOM purpose = 'ALTER CLASS demonstration'
+  -> OK, 0 row(s), 28.4 ms
 
-[37] DROP CLASS SchemaDemoRenamed
-  -> OK, 1 row(s), 248.6 ms
+[43] DROP CLASS SchemaDemoRenamed
+  -> OK, 1 row(s), 564.5 ms
      {"operation": "drop class", "className": "SchemaDemoRenamed"}
 
 ## An abstract class refuses records
-[38] CREATE VERTEX GraphEntity SET note = 'must fail'
+[44] CREATE VERTEX GraphEntity SET note = 'must fail'
   -> OK, rejected as expected: HTTP 500: com.orientechnologies.orient.core.exception.OSchemaException: Document belongs to abstract class GraphEntity and cannot be saved	DB name="graphsentinel"
 
 ## Vertex classes in the schema
-[39] SELECT name, superClass FROM (SELECT expand(classes) FROM metadata:schema) WHERE superClass = 'GraphEntity' ORDER BY name
-  -> OK, 10 row(s), 6.5 ms
+[45] SELECT name, superClass FROM (SELECT expand(classes) FROM metadata:schema) WHERE superClass = 'GraphEntity' ORDER BY name
+  -> OK, 10 row(s), 13.6 ms
      {"name": "Account", "superClass": "GraphEntity"}
      {"name": "Alert", "superClass": "GraphEntity"}
      {"name": "Customer", "superClass": "GraphEntity"}
@@ -141,8 +161,8 @@
      {"name": "Transaction", "superClass": "GraphEntity"}
 
 ## Edge classes in the schema
-[40] SELECT name, superClass FROM (SELECT expand(classes) FROM metadata:schema) WHERE superClass = 'Relationship' ORDER BY name
-  -> OK, 13 row(s), 26.4 ms
+[46] SELECT name, superClass FROM (SELECT expand(classes) FROM metadata:schema) WHERE superClass = 'Relationship' ORDER BY name
+  -> OK, 13 row(s), 15.3 ms
      {"name": "ACCESSED_FROM", "superClass": "Relationship"}
      {"name": "ASSIGNED_TO", "superClass": "Relationship"}
      {"name": "ASSOCIATED_WITH", "superClass": "Relationship"}

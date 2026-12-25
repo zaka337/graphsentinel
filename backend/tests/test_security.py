@@ -130,10 +130,21 @@ def account(name: str) -> run_script.OrientClient:
         ("gs_app", "CREATE USER evil IDENTIFIED BY 'not-a-secret' ROLE admin"),
         ("gs_app", "SELECT name, password FROM OUser"),
         ("gs_app", "DROP CLASS Customer UNSAFE"),
+        ("gs_app", "CREATE PROPERTY Customer.evil STRING"),
         ("gs_app", "CREATE FUNCTION evil 'return 1' LANGUAGE javascript"),
         ("gs_app", "UPDATE AuditEvent SET details = {'changed': true}"),
         ("gs_app", "DELETE FROM AuditEvent"),
         ("gs_app", "TRUNCATE CLASS AuditEvent UNSAFE"),
+        ("gs_app", "UPDATE Transaction SET amount = 1 LIMIT 1"),
+        ("gs_app", "UPDATE Transaction SET timestamp = '2020-01-01 00:00:00' LIMIT 1"),
+        ("gs_app", "DELETE VERTEX Transaction LIMIT 1"),
+        ("gs_app", "TRUNCATE CLASS Transaction UNSAFE"),
+        ("gs_app", "UPDATE Account SET openingBalance = 999999 LIMIT 1"),
+        ("gs_app", "DELETE VERTEX Customer LIMIT 1"),
+        ("gs_app", "DELETE EDGE TRANSFERS_TO"),
+        ("gs_app", "TRUNCATE CLASS Alert UNSAFE"),
+        ("gs_app", "TRUNCATE CLASS Evidence UNSAFE"),
+        ("gs_app", "TRUNCATE CLASS Investigation UNSAFE"),
         ("gs_reader", "GRANT READ ON database.class.ApplicationUser TO reader"),
         ("gs_reader", "INSERT INTO AuditEvent SET eventId = 'x', eventType = 'x', actor = 'x', occurredAt = sysdate()"),
         ("gs_reader", "UPDATE Customer SET riskScore = 0"),
@@ -149,6 +160,32 @@ def test_database_refuses(seeded, sign_in, admin_db, name, sql):
     assert admin_db.command("SELECT count(*) AS n FROM AuditEvent") == before
 
 
+def test_backend_account_creates_no_class(admin_db):
+    """With OrientDB's default rights this answers with an error, but creates the class all the same."""
+    with pytest.raises(run_script.OrientError):
+        account("gs_app").command("CREATE CLASS Evil")
+    names = "SELECT name FROM (SELECT expand(classes) FROM metadata:schema) WHERE name = 'Evil'"
+    assert admin_db.command(names) == []
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "UPDATE Transaction SET amount = 1 LIMIT 1",
+        "UPDATE Customer SET email = 'nonsense' LIMIT 1",
+        """CREATE VERTEX Transaction SET transactionId = 'ZERO', amount = 0, currency = 'USD', channel = 'WEB',
+            transactionType = 'TRANSFER', transactionStatus = 'COMPLETED', timestamp = '2024-01-01 00:00:00'""",
+        """CREATE VERTEX Transaction SET transactionId = 'CURRENCY', amount = 5, currency = '???', channel = 'WEB',
+            transactionType = 'TRANSFER', transactionStatus = 'COMPLETED', timestamp = '2024-01-01 00:00:00'""",
+        """CREATE EDGE RECEIVED_BY FROM (SELECT FROM Transaction LIMIT 1) TO (SELECT FROM Customer LIMIT 1)""",
+        """CREATE EDGE GENERATED_ALERT FROM (SELECT FROM Merchant LIMIT 1) TO (SELECT FROM Transaction LIMIT 1)""",
+    ],
+)
+def test_schema_refuses_even_an_administrator(seeded, admin_db, sql):
+    with pytest.raises(run_script.OrientError):
+        admin_db.command(sql)
+
+
 def test_reader_sees_customers_but_no_logins(seeded, sign_in):
     sign_in(AUDITOR)
     reader = account("gs_reader")
@@ -162,29 +199,29 @@ def test_reader_sees_customers_but_no_logins(seeded, sign_in):
 
 @pytest.fixture
 def pair(admin_db):
-    """Two merchants whose 'visits' always add up to 1000."""
+    """Two alerts whose 'visits' always add up to 1000. The backend may update alerts, but not merchants."""
     key = uuid.uuid4().hex[:8]
     for number, visits in ((1, 1000), (2, 0)):
         admin_db.command(
-            """CREATE VERTEX Merchant SET merchantId = :id, merchantName = 'T', category = 'T', country = 'US',
-                riskCategory = 'LOW', status = 'ACTIVE', visits = :visits""",
+            """CREATE VERTEX Alert SET alertId = :id, alertType = 'T', severity = 'LOW', description = 'T',
+                status = 'NEW', riskScore = 0, visits = :visits""",
             {"id": f"{key}-{number}", "visits": visits},
         )
     yield key
-    admin_db.command("DELETE VERTEX Merchant WHERE merchantId LIKE :id", {"id": f"{key}-%"})
+    admin_db.command("DELETE VERTEX Alert WHERE alertId LIKE :id", {"id": f"{key}-%"})
 
 
 def visits(admin_db, key):
     rows = admin_db.command(
-        "SELECT merchantId, visits FROM Merchant WHERE merchantId LIKE :id ORDER BY merchantId", {"id": f"{key}-%"}
+        "SELECT alertId, visits FROM Alert WHERE alertId LIKE :id ORDER BY alertId", {"id": f"{key}-%"}
     )
     return [row["visits"] for row in rows]
 
 
 def test_parallel_transfers_lose_nothing(admin_db, pair):
     script = f"""BEGIN;
-        UPDATE Merchant SET visits = visits - 1 WHERE merchantId = '{pair}-1';
-        UPDATE Merchant SET visits = visits + 1 WHERE merchantId = '{pair}-2';
+        UPDATE Alert SET visits = visits - 1 WHERE alertId = '{pair}-1';
+        UPDATE Alert SET visits = visits + 1 WHERE alertId = '{pair}-2';
         COMMIT RETRY 100;"""
     with ThreadPoolExecutor(8) as pool:
         list(pool.map(lambda _: account("gs_app").script(script), range(80)))
@@ -193,8 +230,8 @@ def test_parallel_transfers_lose_nothing(admin_db, pair):
 
 def test_a_failing_statement_undoes_the_ones_before(admin_db, pair):
     script = f"""BEGIN;
-        UPDATE Merchant SET visits = visits - 500 WHERE merchantId = '{pair}-1';
-        INSERT INTO Merchant SET merchantId = '{pair}-2';
+        UPDATE Alert SET visits = visits - 500 WHERE alertId = '{pair}-1';
+        INSERT INTO Alert SET alertId = '{pair}-2';
         COMMIT;"""
     with pytest.raises(run_script.OrientError):
         account("gs_app").script(script)

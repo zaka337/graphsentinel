@@ -48,6 +48,21 @@ SELECT FROM (SELECT sender.accountId AS senderId, receiver.accountId AS receiver
 -- @expect-rows 1
 SELECT FROM (SELECT sum(transferCount) AS summarised, $tx[0].n AS transfers FROM TRANSFERS_TO LET $tx = (SELECT count(*) AS n FROM Transaction WHERE transactionType = 'TRANSFER' AND transactionStatus = 'COMPLETED')) WHERE summarised = transfers;
 
+-- @title Money sent from an account to itself
+-- @expect-rows 0
+SELECT FROM TRANSFERS_TO WHERE out = in;
+
+-- @title Transactions in another currency than the account they touch
+-- Merchants have no currency, and cash has only one side, so a missing currency counts as equal.
+-- @expect-rows 0
+SELECT transactionId FROM Transaction WHERE ifnull(in('INITIATED')[0].currency, currency) <> currency OR ifnull(out('RECEIVED_BY')[0].currency, currency) <> currency;
+
+-- @title Devices and addresses last seen before they were first seen
+-- @expect-rows 0
+SELECT deviceId FROM Device WHERE lastSeen < firstSeen;
+-- @expect-rows 0
+SELECT ipId FROM IPAddress WHERE lastSeen < firstSeen;
+
 -- @title Indexes per type
--- Expected: 34 unique and 15 non-unique application indexes (OrientDB's own O... indexes excluded).
+-- Expected: 36 unique and 15 non-unique application indexes (OrientDB's own O... indexes excluded).
 SELECT type, count(*) AS indexes FROM (SELECT expand(indexes) FROM metadata:indexmanager) WHERE NOT (name LIKE 'OUser%' OR name LIKE 'ORole%' OR name LIKE 'OFunction%' OR name LIKE 'OSecurity%' OR name LIKE 'OSequence%' OR name LIKE 'OSchedule%') GROUP BY type ORDER BY type;

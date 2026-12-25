@@ -114,9 +114,9 @@ There is no object mapper. Every SQL statement can be read in the repository mod
 | 13 edge classes | OWNS, INITIATED, RECEIVED_BY, TRANSFERS_TO, PAYS, USES_DEVICE, ACCESSED_FROM, LOCATED_AT, ASSOCIATED_WITH, GENERATED_ALERT, INVESTIGATED_IN, ASSIGNED_TO, CONTAINS_EVIDENCE |
 | 6 document classes | ApplicationUser, UserSession, AuditEvent, RiskAssessment, RiskRule, BenchmarkRun |
 
-**Constraints in the database.** Business keys are mandatory, unique and read-only. Amounts cannot be negative, scores lie between 0 and 100, and status values come from fixed lists. The ends of edges are typed: the database rejects a customer that "owns" a device. The data therefore stays valid whichever program writes it.
+**Constraints in the database.** Business keys are mandatory, unique and read-only. A transaction's amount is above zero and cannot change later, scores lie between 0 and 100, and status values come from fixed lists. The ends of edges are typed: the database rejects a customer that "owns" a device, and a payment that ends at a person instead of an account or a merchant. The data therefore stays valid whichever program writes it.
 
-**Indexes.** 35 unique indexes protect 22 keys and prevent double edges in 13 edge classes. 15 more support filters and sorting.
+**Indexes.** 36 unique indexes protect 23 keys and prevent double edges in 13 edge classes. 15 more support filters and sorting.
 
 ## 10. Graph modeling
 
@@ -161,7 +161,7 @@ UPDATE (SELECT expand(in('USES_DEVICE').out('OWNS')) FROM Device WHERE deviceId 
 SET accountStatus = 'FROZEN';
 ```
 
-**Transactions.** Script 14 moves money with five writes that succeed or fail together. It also shows an explicit rollback and an invalid last statement that undoes the ones before it. An automated test sends 80 transfers from 8 clients at once and checks that no update is lost.
+**Transactions.** Script 14 checks the balance and then moves money with five writes and an updated running total, which succeed or fail together. It also shows an explicit rollback and an invalid last statement that undoes the ones before it. An automated test sends 80 transfers from 8 clients at once and checks that no update is lost.
 
 ![OrientDB Studio: UPSERT creates a record and returns it](../screenshots/studio-update.png)
 
@@ -267,18 +267,18 @@ Three kinds of automated tests ran on the final version, all against real Orient
 
 | Test | Passed |
 |---|---|
-| Backend tests (pytest) | 184 of 184 |
+| Backend tests (pytest) | 202 of 202 |
 | Browser tests of the complete application (Playwright) | 44 of 44 |
 | Frontend unit tests (Vitest) | 38 of 38 |
 | SQL scripts from nothing in a new database | 15 of 15 |
-| Connection and permission checks | 10 of 10 |
+| Connection and permission checks | 13 of 13 |
 | Backup restored and compared | 33 of 33 items identical |
 
 The browser tests also check every page for accessibility rules, for width at 390 pixels, and for errors in the browser, in three roles and two themes.
 
 Findings that changed the design:
 
-1. **The default role `writer` can give itself every right.** With it, the backend's account could have read all database accounts. Script 13 closes this gap.
+1. **The default role `writer` can give itself every right.** With it, the backend's account could have read all database accounts. Script 13 closes this gap. A later review showed that the account could still change past amounts and delete evidence. It now has only the rights the backend needs.
 2. **`$matched` inside a MATCH filter returned wrong rows** on larger data. No query uses it now.
 3. **`shortestPath` counts one more than the number of steps.** A limit of 12 found paths of at most 11 steps. A comparison with separately computed distances revealed it.
 4. **The graph explorer dropped the edges of expanded records.** A browser test found the fault, and it was fixed.

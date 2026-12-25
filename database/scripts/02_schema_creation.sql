@@ -22,6 +22,16 @@ CREATE CLASS Investigation IF NOT EXISTS EXTENDS GraphEntity;
 CREATE CLASS Investigator IF NOT EXISTS EXTENDS GraphEntity;
 CREATE CLASS Evidence IF NOT EXISTS EXTENDS GraphEntity;
 
+-- @title Two groups that cut across the vertex classes (multiple inheritance)
+-- Purpose: an edge can then name exactly the classes it may touch (script 03). Money is received by an
+-- Account or a Merchant; risk is assessed for a Customer, an Account or a Transaction.
+CREATE CLASS MoneyReceiver IF NOT EXISTS ABSTRACT;
+CREATE CLASS RiskSubject IF NOT EXISTS ABSTRACT;
+ALTER CLASS Account SUPERCLASSES GraphEntity, MoneyReceiver, RiskSubject;
+ALTER CLASS Merchant SUPERCLASSES GraphEntity, MoneyReceiver;
+ALTER CLASS Customer SUPERCLASSES GraphEntity, RiskSubject;
+ALTER CLASS Transaction SUPERCLASSES GraphEntity, RiskSubject;
+
 -- @title Edge classes: ownership and money flow
 CREATE CLASS OWNS IF NOT EXISTS EXTENDS Relationship;
 CREATE CLASS INITIATED IF NOT EXISTS EXTENDS Relationship;

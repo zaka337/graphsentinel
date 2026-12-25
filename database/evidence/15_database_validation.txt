@@ -2,7 +2,7 @@
 
 ## Record counts
 [1] SELECT @class AS class, count(*) AS records FROM GraphEntity GROUP BY @class ORDER BY class
-  -> OK, 10 row(s), 128.9 ms
+  -> OK, 10 row(s), 157.0 ms
      {"class": "Account", "records": 1804}
      {"class": "Alert", "records": 161}
      {"class": "Customer", "records": 1204}
@@ -15,7 +15,7 @@
      {"class": "Transaction", "records": 10618}
 
 [2] SELECT @class AS class, count(*) AS records FROM Relationship GROUP BY @class ORDER BY class
-  -> OK, 13 row(s), 124.8 ms
+  -> OK, 13 row(s), 265.1 ms
      {"class": "ACCESSED_FROM", "records": 1515}
      {"class": "ASSIGNED_TO", "records": 61}
      {"class": "ASSOCIATED_WITH", "records": 71}
@@ -32,46 +32,61 @@
 
 ## Accounts without exactly one owner
 [3] SELECT accountId FROM Account WHERE inE('OWNS').size() <> 1
-  -> OK, 0 row(s), 12.9 ms
+  -> OK, 0 row(s), 161.0 ms
 
 ## Transactions with the wrong parties
 [4] SELECT transactionId FROM Transaction WHERE (transactionType IN ['TRANSFER', 'PAYMENT'] AND (inE('INITIATED').size() <> 1 OR outE('RECEIVED_BY').size() <> 1)) OR (transactionType = 'WITHDRAWAL' AND (inE('INITIATED').size() <> 1 OR outE('RECEIVED_BY').size() <> 0)) OR (transactionType = 'DEPOSIT' AND (inE('INITIATED').size() <> 0 OR outE('RECEIVED_BY').size() <> 1))
-  -> OK, 0 row(s), 160.8 ms
+  -> OK, 0 row(s), 374.2 ms
 
 ## Balances that do not follow from the transactions
 [5] SELECT FROM (SELECT accountId, currentBalance, openingBalance + ifnull($received[0].total, 0) - ifnull($sent[0].total, 0) - currentBalance AS difference FROM Account LET $received = (SELECT sum(amount) AS total FROM (SELECT expand(in('RECEIVED_BY')) FROM $parent.$current) WHERE transactionStatus = 'COMPLETED'), $sent = (SELECT sum(amount) AS total FROM (SELECT expand(out('INITIATED')) FROM $parent.$current) WHERE transactionStatus = 'COMPLETED') WHERE openingBalance IS NOT NULL) WHERE difference > 0.005 OR difference < -0.005
-  -> OK, 0 row(s), 281.9 ms
+  -> OK, 0 row(s), 792.2 ms
 
 ## RECEIVED_BY edges that end at neither an account nor a merchant
 [6] SELECT FROM RECEIVED_BY WHERE in.@class NOT IN ['Account', 'Merchant']
-  -> OK, 0 row(s), 69.6 ms
+  -> OK, 0 row(s), 98.1 ms
 
 ## Alerts raised by something other than a customer, account or transaction
 [7] SELECT FROM GENERATED_ALERT WHERE out.@class NOT IN ['Customer', 'Account', 'Transaction']
-  -> OK, 0 row(s), 8.7 ms
+  -> OK, 0 row(s), 17.3 ms
 
 ## Edges with a missing end
 [8] SELECT FROM Relationship WHERE out IS NULL OR in IS NULL OR out.@rid IS NULL OR in.@rid IS NULL
-  -> OK, 0 row(s), 247.8 ms
+  -> OK, 0 row(s), 504.2 ms
 
 ## Both ends of every edge agree with the vertices
 [9] SELECT FROM (SELECT sum(outE().size()) AS outgoing, sum(inE().size()) AS incoming, $edges[0].n AS edgeRecords FROM GraphEntity LET $edges = (SELECT count(*) AS n FROM Relationship)) WHERE outgoing = incoming AND outgoing = edgeRecords
-  -> OK, 1 row(s), 279.8 ms
+  -> OK, 1 row(s), 652.6 ms
      {"outgoing": 33126, "incoming": 33126, "edgeRecords": 33126}
 
 ## Summary edges that disagree with the individual transfers
 [10] SELECT FROM (SELECT sender.accountId AS senderId, receiver.accountId AS receiverId, transfers, $edge[0].transferCount AS storedCount, total - $edge[0].totalAmount AS difference FROM (SELECT in('INITIATED')[0].@rid AS sender, out('RECEIVED_BY')[0].@rid AS receiver, count(*) AS transfers, sum(amount) AS total FROM Transaction WHERE transactionType = 'TRANSFER' AND transactionStatus = 'COMPLETED' GROUP BY in('INITIATED')[0].@rid, out('RECEIVED_BY')[0].@rid) LET $edge = (SELECT transferCount, totalAmount FROM TRANSFERS_TO WHERE out = $parent.$current.sender AND in = $parent.$current.receiver)) WHERE storedCount IS NULL OR storedCount <> transfers OR difference > 0.005 OR difference < -0.005
-  -> OK, 0 row(s), 18878.5 ms
+  -> OK, 0 row(s), 33151.8 ms
 
 ## Transfers that have no summary edge at all
 [11] SELECT FROM (SELECT sum(transferCount) AS summarised, $tx[0].n AS transfers FROM TRANSFERS_TO LET $tx = (SELECT count(*) AS n FROM Transaction WHERE transactionType = 'TRANSFER' AND transactionStatus = 'COMPLETED')) WHERE summarised = transfers
-  -> OK, 1 row(s), 61.2 ms
+  -> OK, 1 row(s), 151.6 ms
      {"summarised": 3422, "transfers": 3422}
 
+## Money sent from an account to itself
+[12] SELECT FROM TRANSFERS_TO WHERE out = in
+  -> OK, 0 row(s), 35.5 ms
+
+## Transactions in another currency than the account they touch
+[13] SELECT transactionId FROM Transaction WHERE ifnull(in('INITIATED')[0].currency, currency) <> currency OR ifnull(out('RECEIVED_BY')[0].currency, currency) <> currency
+  -> OK, 0 row(s), 488.9 ms
+
+## Devices and addresses last seen before they were first seen
+[14] SELECT deviceId FROM Device WHERE lastSeen < firstSeen
+  -> OK, 0 row(s), 16.6 ms
+
+[15] SELECT ipId FROM IPAddress WHERE lastSeen < firstSeen
+  -> OK, 0 row(s), 12.6 ms
+
 ## Indexes per type
-[12] SELECT type, count(*) AS indexes FROM (SELECT expand(indexes) FROM metadata:indexmanager) WHERE NOT (name LIKE 'OUser%' OR name LIKE 'ORole%' OR name LIKE 'OFunction%' OR name LIKE 'OSecurity%' OR name LIKE 'OSequence%' OR name LIKE 'OSchedule%') GROUP BY type ORDER BY type
-  -> OK, 2 row(s), 29.0 ms
+[16] SELECT type, count(*) AS indexes FROM (SELECT expand(indexes) FROM metadata:indexmanager) WHERE NOT (name LIKE 'OUser%' OR name LIKE 'ORole%' OR name LIKE 'OFunction%' OR name LIKE 'OSecurity%' OR name LIKE 'OSequence%' OR name LIKE 'OSchedule%') GROUP BY type ORDER BY type
+  -> OK, 2 row(s), 8.6 ms
      {"type": "NOTUNIQUE", "indexes": 15}
-     {"type": "UNIQUE", "indexes": 35}
+     {"type": "UNIQUE", "indexes": 36}
 
 ===== 15_database_validation.sql: PASSED
