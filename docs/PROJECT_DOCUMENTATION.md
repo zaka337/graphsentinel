@@ -6,10 +6,10 @@ Advanced Database Management Systems, final project report
 
 | | |
 |---|---|
-| Student name(s) | ______________________________ |
-| Roll number(s) | ______________________________ |
-| Instructor | ______________________________ |
-| Department and university | ______________________________ |
+| Students | Zaka Ullah Waheed, Syed Hammad Ali Shah, Syed Hassan Raza, Saif Ullah Awan |
+| Roll numbers | ______________________________ |
+| Instructor | Dr. Muhammad Waqas Ahmed |
+| University | Air University Islamabad |
 | Date | 24 December 2026 |
 
 ## Abstract

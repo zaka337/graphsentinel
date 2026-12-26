@@ -12,7 +12,7 @@ const ROOT = path.join(__dirname, "..");
 const web = (name) => require(path.join(ROOT, "frontend/node_modules", name));
 const React = web("react"), { renderToStaticMarkup } = web("react-dom/server"), sharp = web("sharp"), lucide = web("lucide-react");
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), "utf8"));
-const { members, course } = read("presentation/team.json");
+const { members, course, instructor, university } = read("presentation/team.json");
 const TESTS = read("presentation/test_results.json");
 const bench = read("database/evidence/benchmark.json");
 const sizes = bench.sizes, last = sizes.at(-1);
@@ -115,7 +115,7 @@ function roster(active) {
   const what = ["The problem and the idea", "How OrientDB stores it", "How fraud is found", "The system and its proof"];
   for (let i = 0; i < 4; i++) {
     const on = active === i || active === "all";
-    text(members[i], 0.7, y(i) - 0.32, 2.6, 0.34, { fontSize: 18, bold: true, color: on ? PAPER : PALE, valign: "middle" });
+    text(members[i], 0.7, y(i) - 0.32, 2.6, 0.34, { fontSize: 16, bold: true, color: on ? PAPER : PALE, valign: "middle" });
     text(what[i], 0.7, y(i) + 0.03, 2.7, 0.3, { fontSize: 13, color: PALE, valign: "middle" });
     line(3.55, y(i), 12.63, y(i), { color: MUTED, width: 1.5 });
   }
@@ -147,7 +147,7 @@ async function build() {
   back(10.4, Y[2], Y[0] + 0.03, "Transfer 3", { color: CORAL, width: 5, bulge: 0.8 }); text("9,300", 11.35, Y[1] - 0.45, 1.2, 0.4, { fontSize: 20, bold: true, color: CORAL, fontFace: MONO, valign: "middle", objectName: "Amount 3" });
   step(["Transfer 1", "Amount 1"], { on: "after", effect: "wipe", from: "top" }); step(["Transfer 2", "Amount 2"], { on: "after", effect: "wipe", from: "top" }); step(["Transfer 3", "Amount 3"], { on: "after", effect: "wipe", from: "bottom", ms: 800 });
   text(members.join("     "), 0.7, 6.3, 11.9, 0.35, { fontSize: 16, bold: true, color: PAPER, objectName: "Names" });
-  text(`${course}, 24 December 2026`, 0.7, 6.68, 11.9, 0.3, { fontSize: 14, color: PALE });
+  text(`${course}, ${instructor}, ${university}, 24 December 2026`, 0.7, 6.68, 11.9, 0.3, { fontSize: 14, color: PALE });
 
   add("agenda", "One case, passed on by four speakers", speaker(0, 25, "This is our plan, drawn like a money trail. I explain the problem. Then the database, then how fraud is detected, then the finished application with its tests. At the end the trail comes back to me for the conclusion.\n\n(Every box is a link. Click one to jump to that part.)"), { dark: true });
   roster("all");

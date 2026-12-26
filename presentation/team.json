@@ -1,4 +1,6 @@
 {
-  "members": ["Member 1", "Member 2", "Member 3", "Member 4"],
-  "course": "Advanced Database Management Systems"
+  "members": ["Zaka Ullah Waheed", "Syed Hammad Ali Shah", "Syed Hassan Raza", "Saif Ullah Awan"],
+  "course": "Advanced Database Management Systems",
+  "instructor": "Dr. Muhammad Waqas Ahmed",
+  "university": "Air University Islamabad"
 }

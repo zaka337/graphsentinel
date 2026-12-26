@@ -4,10 +4,10 @@ The talk takes about 16 minutes, including two and a half minutes of live demons
 
 | Speaker | Slides | Topic | Time |
 |---|---|---|---|
-| Member 1 | 1 to 6, then 22 and 23 | The problem, the idea, and the conclusion | 4.5 min |
-| Member 2 | 7 to 11 | OrientDB, data model, constraints, transactions | 3.5 min |
-| Member 3 | 12 to 16 | Ring query, rules, score, results | 3 min |
-| Member 4 | 17 to 21 | Architecture, live demonstration, speed, security | 5 min |
+| Zaka Ullah Waheed | 1 to 6, then 22 and 23 | The problem, the idea, and the conclusion | 4.5 min |
+| Syed Hammad Ali Shah | 7 to 11 | OrientDB, data model, constraints, transactions | 3.5 min |
+| Syed Hassan Raza | 12 to 16 | Ring query, rules, score, results | 3 min |
+| Saif Ullah Awan | 17 to 21 | Architecture, live demonstration, speed, security | 5 min |
 
 ## What can be clicked
 
@@ -27,7 +27,7 @@ Slides 5, 10, 11, 13, 15, 18 and 21 show one step for each click. The notes mark
 
 ## Names
 
-Write the four names into `team.json`, then run in the project folder:
+The names, the instructor and the university are in `team.json`. After a change, run in the project folder:
 
 1. `node presentation\build_slides.js`
 2. `powershell -ExecutionPolicy Bypass -File presentation\finish_slides.ps1`

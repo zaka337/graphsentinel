@@ -32,7 +32,7 @@ Details: [docs/TESTING_REPORT.md](docs/TESTING_REPORT.md).
 
 | Point | Who or why |
 |---|---|
-| Names, roll numbers, instructor and university on the title page of the report; the names of the speakers in `presentation/team.json` | To be filled in by the students |
+| Roll numbers on the title page of the report | To be filled in by the students |
 | Recording the video | To be done by the students, with `presentation/VIDEO_SCRIPT.md` |
 | Docker Compose | Docker Desktop does not start here, so nothing could be tested and no file was written |
 | Screen reader, other browsers, real phones | Not tested |
