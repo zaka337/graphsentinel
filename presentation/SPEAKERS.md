@@ -4,10 +4,10 @@ The talk takes about 16 minutes, including two and a half minutes of live demons
 
 | Speaker | Slides | Topic | Time |
 |---|---|---|---|
-| Zaka Ullah Waheed | 1 to 6, then 22 and 23 | The problem, the idea, and the conclusion | 4.5 min |
+| Saif Ullah Awan | 1 to 6 | The problem and the idea | 3.5 min |
 | Syed Hammad Ali Shah | 7 to 11 | OrientDB, data model, constraints, transactions | 3.5 min |
 | Syed Hassan Raza | 12 to 16 | Ring query, rules, score, results | 3 min |
-| Saif Ullah Awan | 17 to 21 | Architecture, live demonstration, speed, security | 5 min |
+| Zaka Ullah Waheed | 17 to 23 | Architecture, live demonstration, speed, security, conclusion | 6 min |
 
 ## What can be clicked
 
