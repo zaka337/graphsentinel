@@ -325,13 +325,13 @@ async function build() {
   text("The backend's database account cannot change the schema, the roles or the audit log.", 0.7, 6.2, 11.9, 0.4, { fontSize: 17 });
 
   const TOUR = [["alerts", "1  Alert", "The trail shows where the money went"], ["customer", "2  Score", "Every point has a reason"], ["graph-explorer", "3  Graph", "Follow the links, find a path"], ["case", "4  Case", "Evidence, notes and a timeline"]];
-  add("demo", "Live: from the first alert to the closed case", speaker(3, 150, "(Live demonstration, about two and a half minutes. Click 'Open the live application'. The servers must be running and you must already be signed in.)\n\n1. Open Alerts, choose a circular transfer and press J for the next one.\n2. Open the customer and show 'Why this score'.\n3. Open the graph explorer and expand an account.\n4. Add the view to a case and show the timeline.\n\nIf the live application does not work, click the pictures. Each one opens large."), { part: 3 });
+  add("demo", "Live: from the first alert to the closed case", speaker(3, 150, "(Live demonstration, about two and a half minutes. Click 'Open the live application'. It opens the live website, so you need internet and must already be signed in.)\n\n1. Open Alerts, choose a circular transfer and press J for the next one.\n2. Open the customer and show 'Why this score'.\n3. Open the graph explorer and expand an account.\n4. Add the view to a case and show the timeline.\n\nIf the live application does not work, click the pictures. Each one opens large."), { part: 3 });
   TOUR.forEach(([name, head, body], i) => {
     const x = 0.7 + i * 3.04; text(head, x, 1.6, 2.8, 0.45, { fontSize: 20, bold: true, color: GREEN });
     s.addImage({ data: crops[name], x, y: 2.15, w: 2.81, h: 2.7, altText: `${head}: ${body}`, objectName: `Picture ${name}` }); shape(S.rect, x, 2.15, 2.81, 2.7, { fill: { color: PAPER, transparency: 100 }, line: { color: LINE, width: 1 }, objectName: `Frame ${name}` });
     link(`Frame ${name}`, `tour ${name}`); text(body, x, 4.98, 2.75, 0.65, { fontSize: 16 });
   });
-  block("Open the live application", 0.7, 5.95, 3.9, 0.7, { fontSize: 18, bold: true, color: PAPER, fill: { color: GREEN }, objectName: "Open live" }); link("Open live", "http://localhost:3000");
+  block("Open the live application", 0.7, 5.95, 3.9, 0.7, { fontSize: 18, bold: true, color: PAPER, fill: { color: GREEN }, objectName: "Open live" }); link("Open live", "https://graphsentinel.centralindia.cloudapp.azure.com");
   text("Or click a picture to see it large", 4.9, 5.95, 6, 0.7, { fontSize: 16, color: MUTED, valign: "middle" });
 
   const times = Math.round(avg("lookup-id-without") / avg("lookup-id-with"));
